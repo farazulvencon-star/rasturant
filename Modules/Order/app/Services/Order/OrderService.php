@@ -302,7 +302,6 @@ class OrderService implements OrderServiceInterface
     {
         $query = Order::query()
             ->when(! is_null($branchId), fn ($query) => $query->where('branch_id', $branchId))
-            ->whereNot('type', OrderType::DineIn)
             ->where(
                 fn ($query) => $query->whereNull('scheduled_at')
                     ->orWhereDate('scheduled_at', '<=', today())

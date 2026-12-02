@@ -196,16 +196,14 @@ class OrderController extends Controller
                     OrderStatus::Refunded->value,
                     OrderStatus::Cancelled->value,
                     OrderStatus::Merged->value,
-                    OrderStatus::Served->value,
                 ]),
                 'order_types' => array_values(
                     array_filter(
                         OrderType::toArrayTrans(),
-                        fn ($orderType) => $orderType['id'] !== OrderType::DineIn->value
-                            && in_array(
-                                $orderType['id'],
-                                app(DeliveryFeatureInterface::class)->filterSupportedOrderTypes($branch, $branch->order_types ?: [])
-                            )
+                        fn ($orderType) => in_array(
+                            $orderType['id'],
+                            app(DeliveryFeatureInterface::class)->filterSupportedOrderTypes($branch, $branch->order_types ?: [])
+                        )
                     )
                 ),
                 'payment_statuses' => OrderPaymentStatus::toArrayTrans(),

@@ -163,6 +163,7 @@ watch(
               <span class="order-number">
                 #{{ order.order_number }} -
                 {{ order.customer_name }}
+                <template v-if="order.table?.name"> · {{ order.table.name }}</template>
               </span>
 
               <TableEnum
