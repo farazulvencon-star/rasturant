@@ -7,7 +7,7 @@ import type {
   PosProductLoadOptions,
 } from '@/modules/pos/contracts/posViewer.ts'
 import type { useQintrix } from '@/modules/printer/composables/qintrix.ts'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useI18n } from 'vue-i18n'
 import { useAuth } from '@/modules/auth/composables/auth.ts'
@@ -90,7 +90,13 @@ function showDefaultOperation() {
   }
 }
 
-onMounted(showDefaultOperation)
+onMounted(() => {
+  showDefaultOperation()
+  window.addEventListener('forkiva:offline-synced', invalidateOrderManagement)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('forkiva:offline-synced', invalidateOrderManagement)
+})
 watch(isOperationsDocked, () => {
   showTableViewerDrawer.value = false
   showOrdersDrawer.value = false

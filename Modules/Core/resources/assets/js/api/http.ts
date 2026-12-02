@@ -3,6 +3,8 @@ import axios from 'axios'
 import { useAuthStore } from '@/modules/auth/stores/authStore.ts'
 import { getDefaultRoute } from '@/modules/auth/utils/defaultRoute.ts'
 import { useAppStore } from '@/modules/core/stores/appStore.ts'
+import { installOfflineAdapter } from '@/modules/pos/offline/httpOfflineInterceptor.ts'
+import { attachNetworkListeners } from '@/modules/pos/offline/offlineStore.ts'
 
 let appRouter: Router | null = null
 
@@ -57,3 +59,6 @@ http.interceptors.response.use(
     throw error
   },
 )
+
+attachNetworkListeners()
+installOfflineAdapter(http)

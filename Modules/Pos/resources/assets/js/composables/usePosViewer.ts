@@ -21,6 +21,7 @@ import {
   getMenuCategories,
 } from '@/modules/pos/api/posViewer.api.ts'
 import { useQintrix } from '@/modules/printer/composables/qintrix.ts'
+import { warmPosOfflineSnapshot } from '@/modules/pos/offline/offlineStore.ts'
 
 const PRODUCT_PER_PAGE = 24
 const CUSTOMER_PER_PAGE = 20
@@ -338,6 +339,8 @@ export function usePosViewer() {
     if (shouldLoadCustomers) {
       void loadCustomers({ reset: true, search: '' })
     }
+
+    warmPosOfflineSnapshot(form.value.branchId, form.value.menuId)
   }
 
   const loadMenuItems = async () => {

@@ -2,6 +2,7 @@
 
 use Modules\Pos\Http\Controllers\Api\V1\KitchenViewerController;
 use Modules\Pos\Http\Controllers\Api\V1\PosCashMovementController;
+use Modules\Pos\Http\Controllers\Api\V1\PosOfflineSyncController;
 use Modules\Pos\Http\Controllers\Api\V1\PosRegisterController;
 use Modules\Pos\Http\Controllers\Api\V1\PosSessionController;
 use Modules\Pos\Http\Controllers\Api\V1\PosViewerController;
@@ -58,3 +59,6 @@ Route::controller(PosViewerController::class)
         Route::get('menu-items/{menuId}/products', 'products')
             ->whereNumber('menuId');
     });
+
+Route::post('pos/sync-offline', [PosOfflineSyncController::class, 'sync'])
+    ->middleware('permission:admin.orders.create|admin.pos.index');

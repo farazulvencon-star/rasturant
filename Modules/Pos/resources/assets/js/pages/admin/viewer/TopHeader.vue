@@ -4,6 +4,7 @@ import type { PosForm, PosMeta } from '@/modules/pos/contracts/posViewer.ts'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/modules/core/stores/appStore.ts'
 import { useAuth } from '@/modules/auth/composables/auth.ts'
+import OfflinePullDataControl from '@/modules/pos/components/OfflinePullDataControl.vue'
 
 const props = defineProps<{
   form: PosForm
@@ -80,6 +81,8 @@ const posBusy = computed(
         prepend-inner-icon="tabler-device-desktop-cog"
         variant="solo-filled"
       />
+
+      <OfflinePullDataControl />
     </div>
   </teleport>
 </template>
