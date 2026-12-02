@@ -1,0 +1,1 @@
+import{_ as a}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{a5 as o,a6 as t,ai as r}from"./vendor-router-Bjp_sEmf.js";const s={},c={class:"me-2 custom-navbar-container"};function n(e,_){return o(),t("div",c,[r(e.$slots,"default")])}const m=a(s,[["render",n],["__scopeId","data-v-9346d8e7"]]);export{m as N};

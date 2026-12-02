@@ -1,0 +1,1 @@
+import{_ as e}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{ag as t,a5 as c,ac as r}from"./vendor-router-Bjp_sEmf.js";const n={};function a(s,_){const o=t("RouterView");return c(),r(o)}const m=e(n,[["render",a]]);export{m as default};

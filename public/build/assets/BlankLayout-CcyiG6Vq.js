@@ -1,0 +1,1 @@
+import{_ as e}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{ag as o,a5 as t,a6 as c,C as r}from"./vendor-router-Bjp_sEmf.js";const s={},n={class:"layout-wrapper layout-blank","data-allow-mismatch":""};function _(l,d){const a=o("RouterView");return t(),c("div",n,[r(a)])}const i=e(s,[["render",_],["__scopeId","data-v-551248ad"]]);export{i as default};

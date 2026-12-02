@@ -1,0 +1,1 @@
+import{z as l,a5 as o,a6 as n,L as a,W as t,ai as r,a0 as c,F as i}from"./vendor-router-Bjp_sEmf.js";const m={class:"mb-0 font-weight-bold"},p=l({__name:"BlockInfo",props:{title:{},value:{}},setup(e){return(s,u)=>(o(),n(i,null,[a("p",m,t(e.title),1),a("small",null,[r(s.$slots,"default",{},()=>[c(t(e.value||"-"),1)])])],64))}});export{p as _};

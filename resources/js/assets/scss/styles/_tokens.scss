@@ -1,0 +1,137 @@
+// Centralized UI Accessibility & Design Tokens (Single Source of Truth)
+:root,
+.v-theme--light {
+  // Brand & Surfaces
+  --app-primary: #276e5c;
+  --app-primary-darken: #1e5749;
+  --app-on-primary: #ffffff;
+  --app-secondary: #c79e5e;
+  --app-secondary-darken: #9a7438;
+  --app-on-secondary: #111827;
+
+  // Page & Card Surfaces
+  --app-bg: #f3f4f6;
+  --app-surface: #ffffff;
+  --app-surface-muted: #f9fafb;
+  --app-card-border: #d1d5db;
+  --app-border: #9ca3af;
+  --app-divider: #e5e7eb;
+
+  // Solid Typography Colors (WCAG AA >= 4.5:1, zero opacity/alpha)
+  --app-text-primary: #111827;
+  --app-text-secondary: #1f2937;
+  --app-text-muted: #4b5563;
+  --app-text-inverse: #ffffff;
+
+  // Sidebar Tokens (Dark emerald-charcoal surface)
+  --app-sidebar-bg: #16211e;
+  --app-sidebar-text: #f3f4f6;
+  --app-sidebar-muted: #cbd5e1;
+  --app-sidebar-border: #2c3f39;
+
+  // Interactive Focus & Tap Targets
+  --app-focus-ring: #276e5c;
+  --app-focus-offset: 2px;
+  --app-tap-target-min: 40px;
+
+  // Strong Tinted Badges, Chips & Pickers (Dark readable text on strong tint)
+  --app-chip-tint-bg: #dcfce7;
+  --app-chip-tint-text: #14532d;
+  --app-chip-tint-border: #86efac;
+
+  --app-badge-primary-bg: #e6f2ee;
+  --app-badge-primary-text: #14532d;
+  --app-badge-primary-border: #7cb8a6;
+
+  --app-badge-secondary-bg: #f5e9d3;
+  --app-badge-secondary-text: #5c4014;
+  --app-badge-secondary-border: #c79e5e;
+
+  --app-badge-success-bg: #dcfce7;
+  --app-badge-success-text: #14532d;
+  --app-badge-success-border: #86efac;
+
+  --app-badge-warning-bg: #fef3c7;
+  --app-badge-warning-text: #78350f;
+  --app-badge-warning-border: #f59e0b;
+
+  --app-badge-error-bg: #fee2e2;
+  --app-badge-error-text: #991b1b;
+  --app-badge-error-border: #fca5a5;
+
+  --app-badge-info-bg: #e0f2fe;
+  --app-badge-info-text: #0c4a6e;
+  --app-badge-info-border: #7dd3fc;
+
+  --app-badge-default-bg: #e5e7eb;
+  --app-badge-default-text: #1f2937;
+  --app-badge-default-border: #9ca3af;
+
+  // Typography Scale & Weights
+  --app-font-family: 'Cairo', sans-serif;
+  --app-font-size-xs: 0.75rem; // 12px floor
+  --app-font-size-sm: 0.8125rem; // 13px
+  --app-font-size-base: 0.9375rem; // 15px (min 14px body)
+  --app-font-size-md: 1rem; // 16px
+  --app-font-size-lg: 1.125rem; // 18px
+  --app-font-weight-regular: 400;
+  --app-font-weight-label: 500;
+  --app-font-weight-heading: 600;
+  --app-font-weight-bold: 700;
+  --app-line-height-body: 1.5;
+}
+
+.v-theme--dark {
+  --app-primary: #3a947d;
+  --app-primary-darken: #276e5c;
+  --app-on-primary: #ffffff;
+  --app-secondary: #c79e5e;
+  --app-secondary-darken: #9a7438;
+  --app-on-secondary: #111827;
+
+  --app-bg: #111615;
+  --app-surface: #18201e;
+  --app-surface-muted: #1f2926;
+  --app-card-border: #33433e;
+  --app-border: #566963;
+  --app-divider: #2a3733;
+
+  --app-text-primary: #f3f4f6;
+  --app-text-secondary: #e5e7eb;
+  --app-text-muted: #cbd5e1;
+  --app-text-inverse: #111827;
+
+  --app-focus-ring: #c79e5e;
+
+  --app-chip-tint-bg: #1a3b31;
+  --app-chip-tint-text: #d1fae5;
+  --app-chip-tint-border: #3a947d;
+
+  --app-badge-primary-bg: #1a3b31;
+  --app-badge-primary-text: #d1fae5;
+  --app-badge-primary-border: #3a947d;
+
+  --app-badge-secondary-bg: #3b2f1b;
+  --app-badge-secondary-text: #fde68a;
+  --app-badge-secondary-border: #c79e5e;
+
+  --app-badge-success-bg: #14532d;
+  --app-badge-success-text: #dcfce7;
+  --app-badge-success-border: #4db396;
+
+  --app-badge-warning-bg: #45290d;
+  --app-badge-warning-text: #fef3c7;
+  --app-badge-warning-border: #d97706;
+
+  --app-badge-error-bg: #5c1919;
+  --app-badge-error-text: #fee2e2;
+  --app-badge-error-border: #ef4444;
+
+  --app-badge-info-bg: #12384a;
+  --app-badge-info-text: #e0f2fe;
+  --app-badge-info-border: #38bdf8;
+
+  --app-badge-default-bg: #2a3733;
+  --app-badge-default-text: #f3f4f6;
+  --app-badge-default-border: #566963;
+}

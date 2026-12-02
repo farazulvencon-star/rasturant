@@ -1,0 +1,101 @@
+// ❗ Path must be relative
+@forward '@/assets/scss/template/libs/vuetify/variables' with (
+  $border-radius-root: 0px,
+  $rounded: (
+    '0': 0,
+    'sm': 0,
+    'lg': 0,
+    'xl': 0,
+    'pill': 0,
+    'circle': 0,
+    'shaped': 0,
+  ),
+  $badge-border-radius: 0px,
+  $chip-label-border-radius: 0px,
+  $chip-font-weight: 600,
+  $btn-group-border-radius: 0px,
+  $dialog-border-radius: 0px,
+  $slider-thumb-label-border-radius: 0px,
+  $tooltip-border-radius: 0px,
+  $list-item-nav-title-font-weight: 500,
+  $table-header-font-weight: 600,
+  $typography: (
+    'h1': (
+      'size': 2.5rem,
+      'weight': 700,
+      'line-height': 3.25rem,
+      'letter-spacing': normal,
+    ),
+    'h2': (
+      'size': 2rem,
+      'weight': 700,
+      'line-height': 2.75rem,
+      'letter-spacing': normal,
+    ),
+    'h3': (
+      'size': 1.625rem,
+      'weight': 600,
+      'line-height': 2.25rem,
+    ),
+    'h4': (
+      'size': 1.375rem,
+      'weight': 600,
+      'line-height': 2rem,
+      'letter-spacing': normal,
+    ),
+    'h5': (
+      'size': 1.125rem,
+      'weight': 600,
+      'line-height': 1.625rem,
+    ),
+    'h6': (
+      'size': 1rem,
+      'line-height': 1.5rem,
+      'weight': 600,
+      'letter-spacing': normal,
+    ),
+    'body-1': (
+      'size': 0.9375rem,
+      'weight': 400,
+      'line-height': 1.5,
+      'letter-spacing': normal,
+    ),
+    'body-2': (
+      'size': 0.875rem,
+      'weight': 400,
+      'line-height': 1.5,
+      'letter-spacing': normal,
+    ),
+    'subtitle-1': (
+      'size': 0.9375rem,
+      'weight': 500,
+      'line-height': 1.5,
+    ),
+    'subtitle-2': (
+      'size': 0.875rem,
+      'weight': 500,
+      'line-height': 1.5,
+      'letter-spacing': normal,
+    ),
+    'button': (
+      'size': 0.875rem,
+      'weight': 500,
+      'line-height': 1.25rem,
+      'letter-spacing': 0.015rem,
+      'text-transform': capitalize,
+    ),
+    'caption': (
+      'size': 0.8125rem,
+      'weight': 400,
+      'line-height': 1.35,
+      'letter-spacing': normal,
+    ),
+    'overline': (
+      'size': 0.75rem,
+      'weight': 600,
+      'line-height': 1.25,
+      'letter-spacing': 0.04rem,
+      'text-transform': uppercase,
+    ),
+  )
+);

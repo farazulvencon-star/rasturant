@@ -1,0 +1,207 @@
+/* Vue replaces this boot screen when the application is ready. */
+#loading-bg {
+  --loader-primary: var(--initial-loader-color, #276e5c);
+  --loader-secondary: #c79e5e;
+  --loader-bg: var(--initial-loader-bg, #f7f7f5);
+  --loader-surface: #ffffff;
+  --loader-track: #e1e5e3;
+
+  position: fixed;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 2rem 1.5rem;
+  background: var(--loader-bg);
+  inset: 0;
+}
+
+html[data-loader-theme='dark'] #loading-bg {
+  --loader-primary: var(--initial-loader-color, #3a947d);
+  --loader-secondary: #c79e5e;
+  --loader-bg: var(--initial-loader-bg, #111615);
+  --loader-track: #25302d;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-loader-theme='system'] #loading-bg {
+    --loader-primary: var(--initial-loader-color, #3a947d);
+    --loader-secondary: #c79e5e;
+    --loader-bg: var(--initial-loader-bg, #111615);
+    --loader-track: #25302d;
+  }
+}
+
+.kitchen-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: min(100%, 24rem);
+}
+
+.kitchen-loader__scene {
+  position: relative;
+  inline-size: min(100%, 21.5rem);
+  margin: 0 auto 1.35rem;
+}
+
+.brand-loader__plate {
+  position: relative;
+  overflow: hidden;
+  padding: 1.35rem 1.65rem;
+  border: 1px solid rgba(199, 158, 94, 0.52);
+  border-top: 3px solid var(--loader-primary);
+  border-bottom: 2px solid var(--loader-secondary);
+  background: var(--loader-surface);
+  box-shadow: 0 12px 30px rgba(22, 30, 28, 0.07);
+  animation: brand-plate-enter 0.55s ease-out both;
+}
+
+.brand-loader__plate::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(199, 158, 94, 0.2) 50%,
+    transparent 76%
+  );
+  transform: translateX(-125%);
+  animation: brand-sheen 2.3s ease-in-out infinite;
+  pointer-events: none;
+  content: '';
+}
+
+.brand-loader__logo {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 6.75rem;
+  margin: 0 auto;
+  object-fit: contain;
+  animation: brand-logo-pulse 2.4s ease-in-out infinite;
+}
+
+.brand-loader__bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.4rem;
+  block-size: 1.35rem;
+  margin: 0 auto 0.875rem;
+}
+
+.brand-loader__bars span {
+  display: block;
+  inline-size: 0.275rem;
+  block-size: 100%;
+  transform-origin: bottom center;
+  animation: brand-bar-wave 1.15s ease-in-out infinite;
+}
+
+.brand-loader__bars span:nth-child(odd) {
+  background: var(--loader-primary);
+}
+
+.brand-loader__bars span:nth-child(even) {
+  background: var(--loader-secondary);
+}
+
+.brand-loader__bars span:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.brand-loader__bars span:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.brand-loader__bars span:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+.brand-loader__bars span:nth-child(4) {
+  animation-delay: 0.42s;
+}
+
+.brand-loader__bars span:nth-child(5) {
+  animation-delay: 0.56s;
+}
+
+.kitchen-loader__progress {
+  direction: ltr;
+  inline-size: 10rem;
+  block-size: 3px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--loader-track);
+}
+
+.kitchen-loader__progress span {
+  display: block;
+  inline-size: 44%;
+  block-size: 100%;
+  background: linear-gradient(90deg, var(--loader-primary), var(--loader-secondary));
+  animation: kitchen-progress 1.35s ease-in-out infinite;
+}
+
+@keyframes brand-plate-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes brand-logo-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes brand-sheen {
+  0% {
+    transform: translateX(-125%);
+  }
+  65%,
+  100% {
+    transform: translateX(125%);
+  }
+}
+
+@keyframes brand-bar-wave {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scaleY(0.35);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes kitchen-progress {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader__plate,
+  .brand-loader__plate::after,
+  .brand-loader__logo,
+  .brand-loader__bars span,
+  .kitchen-loader__progress span {
+    animation: none;
+  }
+}

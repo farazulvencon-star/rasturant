@@ -1,0 +1,284 @@
+@use 'tokens';
+
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+html,
+body {
+  background-color: var(--app-bg);
+  color: var(--app-text-primary);
+  font-family: var(--app-font-family) !important;
+  font-size: var(--app-font-size-base);
+  font-weight: var(--app-font-weight-regular) !important;
+  line-height: var(--app-line-height-body);
+}
+
+html:not(#_never_) #app *,
+html:not(#_never_) #app *::before,
+html:not(#_never_) #app *::after,
+html:not(#_never_) .v-overlay-container *,
+html:not(#_never_) .v-overlay-container *::before,
+html:not(#_never_) .v-overlay-container *::after {
+  border-radius: 0 !important;
+}
+
+// Enforce body >= 400 weight (never 300 or lighter)
+html:not(#_never_) #app :is(body, p, span, td, li, input, textarea, select, .v-list-item-title),
+html:not(#_never_) .v-overlay-container :is(p, span, td, li, input, textarea, select) {
+  font-weight: var(--app-font-weight-regular);
+  line-height: var(--app-line-height-body);
+}
+
+// Form labels and interactive controls
+html:not(#_never_) #app :is(label, .v-label, .v-btn__content, .nav-item-title, .workspace-label),
+html:not(#_never_) .v-overlay-container :is(label, .v-label, .v-btn__content) {
+  font-weight: var(--app-font-weight-label) !important;
+}
+
+// Headings, table headers, and key numbers
+html:not(#_never_) #app :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .text-h1,
+    .text-h2,
+    .text-h3,
+    .text-h4,
+    .text-h5,
+    .text-h6,
+    .v-card-title,
+    .v-toolbar-title,
+    th,
+    .v-data-table th,
+    strong,
+    b,
+    .font-weight-semibold,
+    .font-weight-bold,
+    .font-semibold,
+    .font-bold,
+    .dashboard-metric__value,
+    .dashboard-panel__title,
+    .pos-checkout-summary .total-row,
+    .pos-checkout-summary .total-row > span:last-child
+  ),
+html:not(#_never_) .v-overlay-container :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .text-h1,
+    .text-h2,
+    .text-h3,
+    .text-h4,
+    .text-h5,
+    .text-h6,
+    .v-card-title,
+    .v-toolbar-title,
+    th,
+    .v-data-table th,
+    strong,
+    b,
+    .font-weight-semibold,
+    .font-weight-bold,
+    .font-semibold,
+    .font-bold
+  ) {
+  font-weight: var(--app-font-weight-heading) !important;
+}
+
+// Solid muted text (zero transparency on text)
+.text-medium-emphasis,
+.text-disabled,
+.v-card-subtitle,
+.v-list-item-subtitle,
+.v-messages,
+.v-field__input input::placeholder,
+.v-field__input textarea::placeholder {
+  color: var(--app-text-muted) !important;
+  opacity: 1 !important;
+}
+
+.v-data-table th {
+  color: var(--app-text-primary) !important;
+  font-size: var(--app-font-size-sm);
+  text-transform: none !important;
+}
+
+.layout-page-content {
+  padding-block: 0.75rem;
+}
+
+// Visible 1px card borders & separation from page background
+.v-card {
+  border: 1px solid var(--app-card-border) !important;
+  border-radius: 0 !important;
+  background-color: var(--app-surface);
+}
+
+// Buttons: clear borders/fills, readable text, min 40x40px tap targets
+.v-btn {
+  min-block-size: var(--app-tap-target-min);
+  font-weight: var(--app-font-weight-label) !important;
+
+  &.v-btn--icon {
+    min-inline-size: var(--app-tap-target-min);
+    min-block-size: var(--app-tap-target-min);
+  }
+
+  &.v-btn--variant-outlined {
+    border-width: 1px !important;
+    border-color: var(--app-border) !important;
+  }
+
+  &.v-btn--variant-tonal,
+  &.v-btn--variant-text {
+    border: 1px solid var(--app-card-border);
+  }
+
+  &.v-btn--variant-tonal.text-primary,
+  &.v-btn--variant-outlined.text-primary,
+  &.v-btn--variant-text.text-primary {
+    border-color: var(--app-badge-primary-border) !important;
+    background-color: var(--app-badge-primary-bg) !important;
+    color: var(--app-badge-primary-text) !important;
+  }
+
+  &.v-btn--variant-tonal.text-secondary,
+  &.v-btn--variant-outlined.text-secondary,
+  &.v-btn--variant-text.text-secondary {
+    border-color: var(--app-badge-secondary-border) !important;
+    background-color: var(--app-badge-secondary-bg) !important;
+    color: var(--app-badge-secondary-text) !important;
+  }
+
+  &.v-btn--variant-tonal.text-default,
+  &.v-btn--variant-outlined.text-default,
+  &.v-btn--variant-text.text-default,
+  &.v-btn--variant-tonal:not([class*='text-']),
+  &.v-btn--variant-text:not([class*='text-']) {
+    color: var(--app-text-primary) !important;
+  }
+}
+
+// Chips & Status Badges: strong tint + dark text, weight 600, >= 12px
+.v-chip {
+  min-block-size: 28px;
+  font-size: var(--app-font-size-xs) !important;
+  font-weight: var(--app-font-weight-heading) !important;
+  border: 1px solid var(--app-badge-default-border) !important;
+  background-color: var(--app-badge-default-bg) !important;
+  color: var(--app-badge-default-text) !important;
+
+  &.text-primary,
+  &.bg-primary {
+    border-color: var(--app-badge-primary-border) !important;
+    background-color: var(--app-badge-primary-bg) !important;
+    color: var(--app-badge-primary-text) !important;
+  }
+
+  &.text-secondary,
+  &.bg-secondary {
+    border-color: var(--app-badge-secondary-border) !important;
+    background-color: var(--app-badge-secondary-bg) !important;
+    color: var(--app-badge-secondary-text) !important;
+  }
+
+  &.text-success,
+  &.bg-success {
+    border-color: var(--app-badge-success-border) !important;
+    background-color: var(--app-badge-success-bg) !important;
+    color: var(--app-badge-success-text) !important;
+  }
+
+  &.text-warning,
+  &.bg-warning {
+    border-color: var(--app-badge-warning-border) !important;
+    background-color: var(--app-badge-warning-bg) !important;
+    color: var(--app-badge-warning-text) !important;
+  }
+
+  &.text-error,
+  &.bg-error {
+    border-color: var(--app-badge-error-border) !important;
+    background-color: var(--app-badge-error-bg) !important;
+    color: var(--app-badge-error-text) !important;
+  }
+
+  &.text-info,
+  &.bg-info {
+    border-color: var(--app-badge-info-border) !important;
+    background-color: var(--app-badge-info-bg) !important;
+    color: var(--app-badge-info-text) !important;
+  }
+}
+
+// Visible 2px focus outline on all interactive elements
+html:not(#_never_) #app :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    [tabindex]:not([tabindex='-1']),
+    .v-btn,
+    .v-field__input
+  ):focus-visible,
+html:not(#_never_) .v-overlay-container :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    [tabindex]:not([tabindex='-1']),
+    .v-btn
+  ):focus-visible {
+  outline: 2px solid var(--app-focus-ring) !important;
+  outline-offset: var(--app-focus-offset) !important;
+}
+
+.pagination .v-btn {
+  min-width: var(--app-tap-target-min);
+  min-height: var(--app-tap-target-min);
+  padding: 0;
+}
+
+.bordered-table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.bordered-table th,
+.bordered-table td {
+  border: 1px solid var(--app-card-border);
+  padding: 8px;
+}
+
+/* nicer drag states */
+.drag-ghost {
+  opacity: 0.5;
+}
+
+.drag-chosen {
+  background: var(--app-surface-muted);
+}
+
+.drag-dragging {
+  cursor: grabbing !important;
+}
+
+.border-b-dashed {
+  border-block-end-width: thin !important;
+  border-block-end-style: dashed !important;
+  border-block-end-color: var(--app-card-border) !important;
+}
