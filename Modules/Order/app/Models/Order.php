@@ -1335,6 +1335,8 @@ class Order extends Model implements ModelExportDefinitionInterface
             'transaction_id' => $data['transaction_id'] ?? null,
             'method' => $data['method'],
             'amount' => $data['amount'],
+            'customer_given_amount' => $data['customer_given_amount'] ?? null,
+            'change_return' => $data['change_return'] ?? null,
             'type' => $data['type'] ?? PaymentType::Payment,
             'currency' => $this->currency,
             'currency_rate' => $data['currency_rate'] ?? $this->currency_rate,

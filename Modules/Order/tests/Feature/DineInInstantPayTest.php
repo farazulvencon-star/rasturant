@@ -114,15 +114,20 @@ class DineInInstantPayTest extends NotificationWorkflowTestCase
         app(OrderPaymentServiceInterface::class)->storePayment($order->reference_no, [
             'session_id' => $session->id,
             'payment_mode' => 'full',
+            'customer_given_amount' => 500,
+            'change_return' => 200,
             'payments' => [['method' => 'cash', 'amount' => 300]],
         ]);
 
         $order->refresh();
         $table->refresh();
+        $savedPayment = $order->payments()->firstOrFail();
 
         $this->assertSame(OrderPaymentStatus::Paid, $order->payment_status);
         $this->assertSame(OrderStatus::Completed, $order->status);
         $this->assertEquals(0, $order->due_amount->amount());
+        $this->assertEquals(500, (float) $savedPayment->customer_given_amount);
+        $this->assertEquals(200, (float) $savedPayment->change_return);
         $this->assertSame(TableStatus::Available, $table->status);
     }
 

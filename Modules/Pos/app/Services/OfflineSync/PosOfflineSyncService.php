@@ -186,6 +186,8 @@ class PosOfflineSyncService
                 $this->paymentService->storePayment($order->id, [
                     'session_id' => $orderPayload['session_id'],
                     'payment_mode' => $mode,
+                    'customer_given_amount' => $record['customer_given_amount'] ?? null,
+                    'change_return' => $record['change_return'] ?? null,
                     'payments' => $payments,
                 ]);
 

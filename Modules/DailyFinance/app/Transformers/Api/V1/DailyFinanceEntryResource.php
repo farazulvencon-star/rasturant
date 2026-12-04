@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Order\Models\Order;
 use Modules\Payment\Models\Payment;
+use Modules\Support\Money;
 
 class DailyFinanceEntryResource extends JsonResource
 {
@@ -44,7 +45,11 @@ class DailyFinanceEntryResource extends JsonResource
                 'status' => null,
                 'label' => $item->method->toTrans(),
                 'occurred_at_formatted' => dateTimeFormat($item->received_at ?? $item->created_at, timezone: $item->branch?->timezone ?: config('app.timezone')),
-                'receipt' => ['cashier' => $item->cashier?->name],
+                'receipt' => [
+                    'cashier' => $item->cashier?->name,
+                    'cash_received' => $item->customer_given_amount !== null ? new Money($item->customer_given_amount, $item->currency) : null,
+                    'change_return' => $item->change_return !== null ? new Money($item->change_return, $item->currency) : null,
+                ],
             ];
         }
 

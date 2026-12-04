@@ -47,6 +47,8 @@ class PosOfflineSyncRequest extends Request
             'orders.*.items.*.qty' => ['required', 'integer', 'min:1', 'max:9999'],
             'orders.*.items.*.options' => ['present', 'array'],
             'orders.*.payment_mode' => ['nullable', Rule::enum(PaymentMode::class)],
+            'orders.*.customer_given_amount' => ['nullable', 'numeric', 'min:0'],
+            'orders.*.change_return' => ['nullable', 'numeric', 'min:0'],
             'orders.*.payments' => ['nullable', 'array', 'max:20'],
             'orders.*.payments.*.method' => ['required_with:orders.*.payments', Rule::in(PaymentMethod::values())],
             'orders.*.payments.*.amount' => ['required_with:orders.*.payments', 'numeric', 'min:0.01'],

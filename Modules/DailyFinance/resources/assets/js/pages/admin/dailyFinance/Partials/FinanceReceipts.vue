@@ -57,6 +57,12 @@ const { t } = useI18n()
               >
                 {{ entry.occurred_at_formatted ?? '—' }}
               </time>
+              <span
+                v-if="(entry.receipt?.change_return?.amount ?? 0) > 0"
+                class="finance-receipt__change-pill"
+              >
+                Change: {{ entry.receipt?.change_return?.formatted }}
+              </span>
             </span>
           </span>
           <span class="finance-receipt__method">
@@ -102,6 +108,18 @@ const { t } = useI18n()
                 >
                   {{ entry.occurred_at_formatted ?? '—' }}
                 </time>
+              </dd>
+            </div>
+            <div v-if="entry.receipt?.cash_received">
+              <dt>Cash Received</dt>
+              <dd>
+                <bdi>{{ entry.receipt.cash_received.formatted }}</bdi>
+              </dd>
+            </div>
+            <div v-if="(entry.receipt?.change_return?.amount ?? 0) > 0">
+              <dt>Change Return</dt>
+              <dd class="finance-receipt__change-text">
+                <bdi>{{ entry.receipt?.change_return?.formatted }}</bdi>
               </dd>
             </div>
           </dl>
@@ -186,8 +204,25 @@ const { t } = useI18n()
   align-items: center;
   gap: 5px;
   margin-block-start: 4px;
-  font-size: 0.7rem;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  font-size: 0.75rem;
+  color: #4B5563;
+}
+
+.finance-receipt__change-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #FFEDD5;
+  color: #9A3412;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.finance-receipt__change-text {
+  color: #9A3412;
+  font-weight: 700;
 }
 
 .finance-receipt__amount {

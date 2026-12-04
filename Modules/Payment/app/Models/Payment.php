@@ -69,6 +69,8 @@ class Payment extends Model implements ModelExportDefinitionInterface
         'transaction_id',
         'method',
         'amount',
+        'customer_given_amount',
+        'change_return',
         'currency',
         'currency_rate',
         'meta',

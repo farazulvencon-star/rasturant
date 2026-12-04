@@ -6,6 +6,7 @@ import FinanceHint from './FinanceHint.vue'
 defineProps<{
   sessions: DailyFinanceSummary['sessions']
   movements: DailyFinanceSummary['movements']
+  payments?: DailyFinanceSummary['payments'] | null
 }>()
 const emit = defineEmits<{ movements: [] }>()
 const { t } = useI18n()
@@ -118,6 +119,59 @@ const { t } = useI18n()
         {{ t('dailyfinance::daily_finance.restricted') }}
       </p>
     </div>
+
+    <div
+      v-if="payments?.cash_received || payments?.change_return"
+      class="finance-cash__movements finance-cash__change-summary"
+    >
+      <div class="finance-cash__heading">
+        <h3>Cash Received &amp; Change Return</h3>
+      </div>
+      <dl>
+        <div
+          v-if="payments?.cash_received"
+          class="finance-cash__movement"
+        >
+          <dt>
+            <VAvatar
+              color="primary"
+              variant="tonal"
+              size="30"
+            >
+              <VIcon
+                icon="tabler-cash"
+                size="18"
+              />
+            </VAvatar>
+            Cash Received (Customer)
+          </dt>
+          <dd class="finance-cash__change-value">
+            <bdi>{{ payments.cash_received.formatted }}</bdi>
+          </dd>
+        </div>
+        <div
+          v-if="payments?.change_return"
+          class="finance-cash__movement"
+        >
+          <dt>
+            <VAvatar
+              color="warning"
+              variant="tonal"
+              size="30"
+            >
+              <VIcon
+                icon="tabler-coin"
+                size="18"
+              />
+            </VAvatar>
+            Change Return to Customer
+          </dt>
+          <dd class="finance-cash__change-return">
+            <bdi>{{ payments.change_return.formatted }}</bdi>
+          </dd>
+        </div>
+      </dl>
+    </div>
   </section>
 </template>
 
@@ -225,5 +279,23 @@ const { t } = useI18n()
   font-size: 0.95rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.finance-cash__change-summary {
+  margin-block-start: 12px;
+}
+
+.finance-cash__change-summary dt {
+  color: #111827;
+  font-weight: 500;
+}
+
+.finance-cash__change-value {
+  color: #14532D;
+}
+
+.finance-cash__change-return {
+  color: #9A3412;
+  font-weight: 700;
 }
 </style>

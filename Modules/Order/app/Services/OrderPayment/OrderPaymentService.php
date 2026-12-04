@@ -93,7 +93,16 @@ class OrderPaymentService implements OrderPaymentServiceInterface
 
         $session = PosSession::query()->findOrFail($data['session_id']);
 
+        $cashTotalAmount = 0.0;
+        foreach ($data['payments'] as $payment) {
+            if (($payment['method'] ?? null) === PaymentMethod::Cash->value) {
+                $cashTotalAmount += (int) round(($payment['amount'] ?? 0) * $factor) / $factor;
+            }
+        }
+        [$cashGiven, $cashChange] = $this->resolveCashChangeDetails($data, $cashTotalAmount, $scale);
+
         $payments = [];
+        $cashAttached = false;
         foreach ($data['payments'] as $payment) {
             $minor = (int) round($payment['amount'] * $factor);
             $meta = null;
@@ -112,10 +121,17 @@ class OrderPaymentService implements OrderPaymentServiceInterface
                 ];
             }
 
+            $isFirstCash = ! $cashAttached && $payment['method'] === PaymentMethod::Cash->value;
+            if ($isFirstCash) {
+                $cashAttached = true;
+            }
+
             $payments[] = [
                 'cashier_id' => $user->id,
                 'method' => $payment['method'],
                 'amount' => $minor / $factor,
+                'customer_given_amount' => $isFirstCash ? $cashGiven : null,
+                'change_return' => $isFirstCash ? $cashChange : null,
                 'transaction_id' => $payment['transaction_id'] ?? null,
                 'session' => $session,
                 'meta' => $meta,
@@ -154,6 +170,28 @@ class OrderPaymentService implements OrderPaymentServiceInterface
                 );
             }
         });
+    }
+
+    /**
+     * Resolve customer cash tendered and change returned without double-counting split rows.
+     *
+     * @return array{0: float|null, 1: float|null}
+     */
+    private function resolveCashChangeDetails(array $data, float $cashBillAmount, int $scale): array
+    {
+        if ($cashBillAmount <= 0) {
+            return [null, null];
+        }
+
+        $given = isset($data['customer_given_amount']) && is_numeric($data['customer_given_amount'])
+            ? round((float) $data['customer_given_amount'], $scale)
+            : round($cashBillAmount, $scale);
+
+        $change = isset($data['change_return']) && is_numeric($data['change_return'])
+            ? max(0.0, round((float) $data['change_return'], $scale))
+            : max(0.0, round($given - $cashBillAmount, $scale));
+
+        return [$given, $change];
     }
 
     /**
@@ -223,6 +261,15 @@ class OrderPaymentService implements OrderPaymentServiceInterface
             $orderPaidMinor[$order->id] = 0;
         }
 
+        $cashTotalAmount = 0.0;
+        foreach ($data['payments'] as $p) {
+            if (($p['method'] ?? null) === PaymentMethod::Cash->value) {
+                $cashTotalAmount += (int) round(($p['amount'] ?? 0) * $factor) / $factor;
+            }
+        }
+        [$mergeCashGiven, $mergeCashChange] = $this->resolveCashChangeDetails($data, $cashTotalAmount, $scale);
+        $mergeCashAttached = false;
+
         foreach ($data['payments'] as $payment) {
             $paymentMinor = (int) round($payment['amount'] * $factor);
             $distributedMinor = 0;
@@ -240,11 +287,19 @@ class OrderPaymentService implements OrderPaymentServiceInterface
                 }
 
                 $amount = $share / $factor;
+                $isFirstMergeCash = ! $mergeCashAttached
+                    && $payment['method'] === PaymentMethod::Cash->value
+                    && $amount > 0;
+                if ($isFirstMergeCash) {
+                    $mergeCashAttached = true;
+                }
 
                 $perOrderPayments[$order->id][] = [
                     'cashier_id' => $user->id,
                     'method' => $payment['method'],
                     'amount' => $amount,
+                    'customer_given_amount' => $isFirstMergeCash ? $mergeCashGiven : null,
+                    'change_return' => $isFirstMergeCash ? $mergeCashChange : null,
                     'session' => $session,
                     'transaction_id' => $payment['transaction_id'] ?? null,
                     'meta' => $payment['method'] === PaymentMethod::GiftCard->value

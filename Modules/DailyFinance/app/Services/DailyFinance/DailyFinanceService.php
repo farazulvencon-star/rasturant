@@ -189,8 +189,10 @@ class DailyFinanceService implements DailyFinanceServiceInterface
             $methods[$method->value] = ['method' => $method->toTrans(), 'collections' => '0', 'refunds' => '0'];
         }
         $excluded = 0;
+        $cashReceived = '0';
+        $changeReturn = '0';
         $query = $this->paymentQuery($branch, $from, $until);
-        foreach ($query->select(['id', 'currency', 'method', 'type', 'amount'])->cursor() as $payment) {
+        foreach ($query->select(['id', 'currency', 'method', 'type', 'amount', 'customer_given_amount', 'change_return'])->cursor() as $payment) {
             if ($payment->currency !== $branch->currency) {
                 $excluded++;
 
@@ -199,6 +201,13 @@ class DailyFinanceService implements DailyFinanceServiceInterface
             $key = $payment->type === PaymentType::Refund ? 'refunds' : 'collections';
             $method = $payment->method->value;
             $methods[$method][$key] = $this->add($methods[$method][$key], $payment->getRawOriginal('amount'));
+
+            if ($payment->type === PaymentType::Payment && $payment->method === PaymentMethod::Cash) {
+                $givenRaw = $payment->getRawOriginal('customer_given_amount');
+                $changeRaw = $payment->getRawOriginal('change_return');
+                $cashReceived = $this->add($cashReceived, $givenRaw !== null ? $givenRaw : $payment->getRawOriginal('amount'));
+                $changeReturn = $this->add($changeReturn, $changeRaw ?? '0');
+            }
         }
         $collections = '0';
         $refunds = '0';
@@ -215,6 +224,8 @@ class DailyFinanceService implements DailyFinanceServiceInterface
             'collections' => $collections,
             'refunds' => $refunds,
             'net' => (string) BigDecimal::of($collections)->minus($refunds),
+            'cash_received' => $this->rounded($cashReceived, $branch->currency),
+            'change_return' => $this->rounded($changeReturn, $branch->currency),
             'methods' => array_values($methods),
             'excluded_currency_count' => $excluded,
         ];

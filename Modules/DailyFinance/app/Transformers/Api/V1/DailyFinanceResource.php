@@ -23,7 +23,7 @@ class DailyFinanceResource extends JsonResource
         }
         foreach ([
             'sales' => ['total', 'dues'],
-            'payments' => ['collections', 'refunds', 'net'],
+            'payments' => ['collections', 'refunds', 'net', 'cash_received', 'change_return'],
             'movements' => ['cash_in', 'cash_out', 'pay_ins', 'payouts', 'cash_drops'],
             'sessions' => ['expected', 'counted', 'variance'],
         ] as $section => $fields) {

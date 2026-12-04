@@ -395,6 +395,33 @@ class DailyFinanceTest extends TestCase
             ->assertJsonPath('body.data.0.occurred_at_formatted', dateTimeFormat($movement->occurred_at, timezone: 'Asia/Amman'));
     }
 
+    public function test_cash_received_and_change_return_are_aggregated_in_summary_and_entries(): void
+    {
+        $this->grantAll();
+        $order = $this->order();
+
+        $cashWithChange = $this->payment($order, '280.000', '2026-10-11 09:00:00');
+        $cashWithChange->update([
+            'customer_given_amount' => '300.000',
+            'change_return' => '20.000',
+        ]);
+
+        // Legacy cash payment with null change columns falls back to amount and 0 change.
+        $this->payment($order, '100.000', '2026-10-11 10:00:00');
+
+        $this->getJson($this->url())->assertOk()
+            ->assertJsonPath('body.payments.collections.amount', 380)
+            ->assertJsonPath('body.payments.cash_received.amount', 400)
+            ->assertJsonPath('body.payments.change_return.amount', 20);
+
+        $this->getJson($this->entriesUrl('collections'))->assertOk()
+            ->assertJsonPath('body.data.1.id', $cashWithChange->id)
+            ->assertJsonPath('body.data.1.receipt.cash_received.amount', 300)
+            ->assertJsonPath('body.data.1.receipt.change_return.amount', 20)
+            ->assertJsonPath('body.data.0.receipt.cash_received', null)
+            ->assertJsonPath('body.data.0.receipt.change_return', null);
+    }
+
     protected function entriesUrl(string $kind, array $filters = []): string
     {
         return '/api/v1/daily-finance/entries?'.http_build_query([

@@ -62,6 +62,8 @@ export interface OfflineOrderRecord {
   total: number
   paid_amount: number
   due_amount: number
+  customer_given_amount?: number | null
+  change_return?: number | null
   items: {
     line_id: string
     product_id: number
@@ -583,6 +585,14 @@ export function recordOfflinePayment(
   order.paid_amount = Number((order.paid_amount + addedAmount).toFixed(order.precision))
   order.due_amount = Math.max(0, Number((order.total - order.paid_amount).toFixed(order.precision)))
   order.payment_mode = paymentPayload.payment_mode || (order.due_amount <= 0 ? 'full' : 'partial')
+  if (paymentPayload.customer_given_amount != null) {
+    const prevGiven = Number(order.customer_given_amount ?? 0)
+    order.customer_given_amount = Number((prevGiven + Number(paymentPayload.customer_given_amount)).toFixed(order.precision))
+  }
+  if (paymentPayload.change_return != null) {
+    const prevChange = Number(order.change_return ?? 0)
+    order.change_return = Number((prevChange + Number(paymentPayload.change_return)).toFixed(order.precision))
+  }
 
   if (order.due_amount <= 0.009) {
     order.due_amount = 0
@@ -792,6 +802,8 @@ export async function pullDataToHostinger(token?: string | null, locale = 'en'):
         })),
         payment_mode: order.payment_mode,
         payments: order.payments,
+        customer_given_amount: order.customer_given_amount ?? null,
+        change_return: order.change_return ?? null,
       })),
     }
 

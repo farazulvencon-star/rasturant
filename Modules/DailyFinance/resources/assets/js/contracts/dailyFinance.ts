@@ -36,6 +36,8 @@ export interface DailyFinanceSummary {
     collections: Money
     refunds: Money
     net: Money
+    cash_received?: Money | null
+    change_return?: Money | null
     excluded_currency_count: number
     methods: {
       method: { id: string; name: string; icon: string; color: string }
@@ -74,7 +76,11 @@ export interface DailyFinanceEntry {
   status: { id: string; name: string } | null
   label: { id: string; name: string; color?: string; icon?: string }
   occurred_at_formatted?: string | null
-  receipt?: { cashier: string | null }
+  receipt?: {
+    cashier: string | null
+    cash_received?: Money | null
+    change_return?: Money | null
+  }
   order?: {
     type: { id: string; name: string; color?: string; icon?: string }
     subtotal: Money

@@ -444,6 +444,7 @@ onMounted(refresh)
           <FinanceCash
             :sessions="summary.sessions"
             :movements="summary.movements"
+            :payments="summary.payments"
             @movements="reviewEntries('movements')"
           />
           <FinanceDues
