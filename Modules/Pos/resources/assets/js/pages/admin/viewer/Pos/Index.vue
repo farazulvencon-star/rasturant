@@ -155,9 +155,11 @@ function storePayment(orderId: number | string) {
 
 function paymentAdded() {
   sound.play(PosSoundAction.PaymentCompleted)
+  invalidateOrderManagement()
   if (showOrdersDrawer.value) {
     ordersDrawerRef.value?.refresh()
-  } else if (showTableViewerDrawer.value) {
+  }
+  if (showTableViewerDrawer.value) {
     tableViewerDrawerRef.value?.refreshTableDetails()
   }
 }

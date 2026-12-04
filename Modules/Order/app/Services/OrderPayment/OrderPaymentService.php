@@ -89,12 +89,7 @@ class OrderPaymentService implements OrderPaymentServiceInterface
             ])
         );
 
-        $isOrderComplete = ($paymentMinorTotal === $dueMinor)
-            && (
-                $order->next_status === OrderStatus::Completed
-                || $order->status === OrderStatus::Ready
-                || $order->type !== OrderType::DineIn
-            );
+        $isOrderComplete = $paymentMinorTotal === $dueMinor;
 
         $session = PosSession::query()->findOrFail($data['session_id']);
 
@@ -269,12 +264,7 @@ class OrderPaymentService implements OrderPaymentServiceInterface
                 $dueMinor = $orderDueMinor[$order->id];
                 $paidMinor = $orderPaidMinor[$order->id];
 
-                $isOrderComplete = ($dueMinor === $paidMinor)
-                    && (
-                        $order->next_status === OrderStatus::Completed
-                        || $order->status === OrderStatus::Ready
-                        || $order->type !== OrderType::DineIn
-                    );
+                $isOrderComplete = $dueMinor === $paidMinor;
 
                 $storedPayments = $order->storePayments($perOrderPayments[$order->id]);
                 $this->storeGiftCardRedemptionsForPayments($order, $storedPayments);
@@ -301,7 +291,7 @@ class OrderPaymentService implements OrderPaymentServiceInterface
                 $query = Table::query()->where('current_merge_id', $merge->id);
                 $tables = $query->get();
                 $query->update(['current_merge_id' => null]);
-                $tables->each(fn (Table $table) => $table->updateStatusWithEvent(TableStatus::Cleaning));
+                $tables->each(fn (Table $table) => $table->updateStatusWithEvent(TableStatus::Available));
                 $merge->update(['closed_at' => now(), 'closed_by' => $user->id]);
                 event(new OrderMergeBillingPaid($merge));
             }

@@ -85,9 +85,6 @@ describe('POS offline store & Pull Data sync', () => {
 
     expect(o1.payment_status).toBe('paid')
     expect(o1.status).toBe('completed')
-    expect(offlineState.snapshot.tableOverrides['1']).toBe('cleaning')
-
-    markTableAvailableOffline(1)
     expect(o1.release_table).toBe(true)
     expect(offlineState.snapshot.tableOverrides['1']).toBe('available')
 

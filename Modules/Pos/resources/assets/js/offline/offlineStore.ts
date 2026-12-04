@@ -588,8 +588,9 @@ export function recordOfflinePayment(
     order.due_amount = 0
     order.payment_status = 'paid'
     order.status = 'completed'
+    order.release_table = true
     if (order.table_id) {
-      offlineState.snapshot.tableOverrides[String(order.table_id)] = 'cleaning'
+      offlineState.snapshot.tableOverrides[String(order.table_id)] = 'available'
     }
   } else if (order.paid_amount > 0) {
     order.payment_status = 'partially_paid'

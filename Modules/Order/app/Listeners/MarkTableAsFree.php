@@ -20,7 +20,7 @@ class MarkTableAsFree
             && ! is_null($event->order->table_id)
         ) {
             $table = $event->order->table;
-            $tableNewStatus = $event->status === OrderStatus::Cancelled ? TableStatus::Available : TableStatus::Cleaning;
+            $tableNewStatus = TableStatus::Available;
 
             if ($table->status !== $tableNewStatus) {
                 $table->updateStatusWithEvent(
