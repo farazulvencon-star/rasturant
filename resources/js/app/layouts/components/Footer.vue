@@ -13,10 +13,11 @@
       By
       <a
         class="text-primary ms-1"
-        href="https://tenvoro.dev"
+        href="https://www.facebook.com/NextScale.Solution"
         target="_blank"
+        rel="noopener noreferrer"
       >
-        Tenvoro
+        NextScaleSolution
       </a>
     </span>
   </div>
