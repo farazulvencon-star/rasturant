@@ -21,7 +21,17 @@ class DeductOrderStock implements ShouldQueueAfterCommit
     public function handle(OrderUpdateStatus $event): void
     {
         if ($event->status === OrderStatus::Completed && ! $event->order->is_stock_deducted) {
-            app(StockSyncJobServiceInterface::class)->queueDeduction($event->order);
+            try {
+                app(StockSyncJobServiceInterface::class)->queueDeduction($event->order);
+            } catch (Throwable $exception) {
+                // On sync queues, ProcessInventoryStockSyncJob already persisted the job failure;
+                // never fail an already-committed payment HTTP response.
+                if (config('queue.default') !== 'sync') {
+                    throw $exception;
+                }
+
+                report($exception);
+            }
         }
     }
 }

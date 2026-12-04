@@ -28,7 +28,12 @@ class StockCostResolverService implements StockCostResolverServiceInterface
 
         $currency = strtoupper(($data->currency ?: $balance->currency));
         $balanceCost = $balance->getRawOriginal('average_unit_cost');
-        $unitCost = $data->unitCost ?? $balanceCost;
+        $ingredientFallbackCost = $ingredient->getRawOriginal('cost_per_unit');
+        $unitCost = $data->unitCost ?? (
+            (! is_null($balanceCost) && BigDecimal::of((string) $balanceCost)->isGreaterThan(BigDecimal::zero()))
+                ? $balanceCost
+                : $ingredientFallbackCost
+        );
 
         if (blank($currency)) {
             throw ValidationException::withMessages([
