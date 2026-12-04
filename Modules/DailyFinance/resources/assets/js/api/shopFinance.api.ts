@@ -57,6 +57,8 @@ export interface OwnerSummaryResponse {
     salaries_total: { amount: number; formatted: string }
     operating_outflow: { amount: number; formatted: string }
     net_profit: { amount: number; formatted: string }
+    cash_received?: { amount: number; formatted: string }
+    change_return?: { amount: number; formatted: string }
     is_profitable: boolean
   }
   expenses_by_category: {

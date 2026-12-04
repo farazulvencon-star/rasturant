@@ -420,6 +420,14 @@ class DailyFinanceTest extends TestCase
             ->assertJsonPath('body.data.1.receipt.change_return.amount', 20)
             ->assertJsonPath('body.data.0.receipt.cash_received', null)
             ->assertJsonPath('body.data.0.receipt.change_return', null);
+
+        $this->getJson('/api/v1/daily-finance/shop/owner-summary?'.http_build_query([
+            'branch_id' => $this->branch->id,
+            'from' => '2026-10-11',
+            'to' => '2026-10-11',
+        ]))->assertOk()
+            ->assertJsonPath('body.kpis.cash_received.amount', 400)
+            ->assertJsonPath('body.kpis.change_return.amount', 20);
     }
 
     protected function entriesUrl(string $kind, array $filters = []): string

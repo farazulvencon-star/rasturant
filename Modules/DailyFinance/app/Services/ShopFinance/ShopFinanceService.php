@@ -12,6 +12,9 @@ use Modules\DailyFinance\Models\StaffSalary;
 use Modules\Inventory\Models\DailyPacketBatch;
 use Modules\Order\Enums\OrderProductStatus;
 use Modules\Order\Enums\OrderStatus;
+use Modules\Payment\Enums\PaymentMethod;
+use Modules\Payment\Enums\PaymentType;
+use Modules\Payment\Models\Payment;
 use Modules\Product\Models\Product;
 use Modules\Support\Money;
 use Modules\User\Enums\DefaultRole;
@@ -432,6 +435,27 @@ class ShopFinanceService implements ShopFinanceServiceInterface
 
         $netProfit = round($grossProfit - $expensesTotal - $salariesTotal, 2);
 
+        // Cash received & change returned to customers across the selected range
+        $cashPaymentAgg = Payment::query()
+            ->active()
+            ->when($branch, fn (Builder $q) => $q->where('branch_id', $branch->id))
+            ->where('currency', $currency)
+            ->where('type', PaymentType::Payment->value)
+            ->where('method', PaymentMethod::Cash->value)
+            ->where(function (Builder $query) use ($fromUtc, $toUtc): void {
+                $query->where(fn (Builder $q) => $q->whereNotNull('received_at')
+                    ->where('received_at', '>=', $fromUtc)
+                    ->where('received_at', '<', $toUtc))
+                    ->orWhere(fn (Builder $q) => $q->whereNull('received_at')
+                        ->where('created_at', '>=', $fromUtc)
+                        ->where('created_at', '<', $toUtc));
+            })
+            ->selectRaw('COALESCE(SUM(COALESCE(customer_given_amount, amount)), 0) as cash_received, COALESCE(SUM(COALESCE(change_return, 0)), 0) as change_return')
+            ->first();
+
+        $cashReceived = (float) ($cashPaymentAgg->cash_received ?? 0);
+        $changeReturn = (float) ($cashPaymentAgg->change_return ?? 0);
+
         // Waiter / Staff Sales Breakdown
         $staffSalesRaw = (clone $baseOrders)
             ->selectRaw('COALESCE(waiter_id, created_by) as actor_id, COUNT(*) as order_count, COALESCE(SUM(total), 0) as total_sales')
@@ -514,6 +538,8 @@ class ShopFinanceService implements ShopFinanceServiceInterface
                 'salaries_total' => (new Money($salariesTotal, $currency))->toArray(),
                 'operating_outflow' => (new Money($expensesTotal + $salariesTotal, $currency))->toArray(),
                 'net_profit' => (new Money($netProfit, $currency))->toArray(),
+                'cash_received' => (new Money($cashReceived, $currency))->toArray(),
+                'change_return' => (new Money($changeReturn, $currency))->toArray(),
                 'is_profitable' => $netProfit >= 0,
             ],
             'expenses_by_category' => $expensesByCategory,

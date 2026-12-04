@@ -185,6 +185,15 @@ onMounted(() => {
             {{ summary.kpis.is_profitable ? 'Profitable' : 'Net Loss' }}
           </span>
         </article>
+        <article class="op-kpi op-kpi--change">
+          <span class="op-kpi__label">Change Return</span>
+          <strong class="op-kpi__value op-kpi__value--change">
+            {{ summary.kpis.change_return?.formatted ?? '৳0.00' }}
+          </strong>
+          <span class="op-kpi__hint">
+            Cash Received: {{ summary.kpis.cash_received?.formatted ?? '৳0.00' }}
+          </span>
+        </article>
       </div>
 
       <div class="op-grid">
@@ -418,7 +427,7 @@ onMounted(() => {
 
 .op-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 12px;
 }
 
@@ -442,6 +451,14 @@ onMounted(() => {
 
 .op-kpi--loss {
   border-top-color: #991b1b;
+}
+
+.op-kpi--change {
+  border-top-color: #9a3412;
+}
+
+.op-kpi__value--change {
+  color: #9a3412;
 }
 
 .op-kpi__label {
