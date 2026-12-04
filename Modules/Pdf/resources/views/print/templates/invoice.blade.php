@@ -71,14 +71,6 @@
 
         <div class="invoice-ticket-title">{{ $t('invoice') }}</div>
 
-        @if($displayBrand !== '')
-            <div class="invoice-brand">{{ $displayBrand }}</div>
-        @endif
-
-        @if($branchName && $branchName !== $displayBrand)
-            <div class="invoice-brand-subtitle">{{ $branchName }}</div>
-        @endif
-
         <div class="invoice-order-number">#{{ $invoiceNumber }}</div>
 
         @if(filled($issuedAtFullDate))
