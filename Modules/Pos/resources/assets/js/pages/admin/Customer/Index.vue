@@ -137,10 +137,10 @@ onBeforeUnmount(() => {
           <img
             v-if="app.logo"
             :src="app.logo"
-            alt=""
+            :alt="app.appName"
             class="display-logo"
           />
-          <strong>{{ app.appName }}</strong>
+          <strong v-else>{{ app.appName }}</strong>
         </div>
         <span class="display-subtitle">{{ label('display_title') }}</span>
       </div>

@@ -68,8 +68,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-block-size: clamp(52px, 8dvh, 68px);
-  padding: 4px var(--display-gutter);
+  min-block-size: clamp(62px, 8.5dvh, 78px);
+  padding: 6px var(--display-gutter);
   color: rgba(var(--v-theme-on-surface), var(--v-high-emphasis-opacity));
   background: var(--display-surface);
   border-block-end: 1px solid var(--display-border);
@@ -88,8 +88,10 @@
   min-inline-size: 0;
 }
 .display-logo {
-  inline-size: clamp(24px, 3.8dvh, 32px);
-  block-size: clamp(28px, 4.5dvh, 38px);
+  display: block;
+  inline-size: auto;
+  max-inline-size: clamp(160px, 20vw, 240px);
+  block-size: clamp(44px, 6.2dvh, 58px);
   object-fit: contain;
   flex-shrink: 0;
 }

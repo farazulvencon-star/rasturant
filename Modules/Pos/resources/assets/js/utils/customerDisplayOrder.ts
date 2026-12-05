@@ -1,8 +1,9 @@
 import type { CustomerDisplayCart } from '@/modules/pos/contracts/customerDisplay'
 
 function asMoney(value: any, fallbackCurrency = 'BDT') {
-  if (value && typeof value.amount === 'number' && typeof value.formatted === 'string') {
-    return value
+  const raw = value?.converted ?? value?.original ?? value
+  if (raw && typeof raw.amount === 'number' && typeof raw.formatted === 'string') {
+    return raw
   }
   return {
     amount: 0,

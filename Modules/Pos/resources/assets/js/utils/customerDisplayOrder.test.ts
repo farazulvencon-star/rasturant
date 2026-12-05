@@ -21,10 +21,22 @@ describe('mapOrderShowToCustomerDisplayCart', () => {
           product: { id: 3, name: 'Pakki Biriyani', thumbnail: null },
           status: { id: 'confirmed' },
           quantity: 1,
-          unit_price: { amount: 280, formatted: '৳280.00', currency: 'BDT', precision: 2 },
-          subtotal: { amount: 280, formatted: '৳280.00', currency: 'BDT', precision: 2 },
-          tax_total: { amount: 0, formatted: '৳0.00', currency: 'BDT', precision: 2 },
-          total: { amount: 280, formatted: '৳280.00', currency: 'BDT', precision: 2 },
+      unit_price: {
+        original: { amount: 280, formatted: '৳280.00', currency: 'BDT', precision: 2 },
+        converted: { amount: 280, formatted: '৳280.00', currency: 'BDT', precision: 2 },
+      },
+      subtotal: {
+        original: { amount: 280, formatted: '৳280.00', currency: 'BDT', precision: 2 },
+        converted: { amount: 280, formatted: '৳280.00', currency: 'BDT', precision: 2 },
+      },
+      tax_total: {
+        original: { amount: 0, formatted: '৳0.00', currency: 'BDT', precision: 2 },
+        converted: { amount: 0, formatted: '৳0.00', currency: 'BDT', precision: 2 },
+      },
+      total: {
+        original: { amount: 280, formatted: '৳280.00', currency: 'BDT', precision: 2 },
+        converted: { amount: 280, formatted: '৳280.00', currency: 'BDT', precision: 2 },
+      },
           options: [],
           taxes: [],
         },
