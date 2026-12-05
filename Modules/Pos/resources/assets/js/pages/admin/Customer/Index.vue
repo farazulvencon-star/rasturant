@@ -15,7 +15,14 @@ const app = useAppStore()
 const { t, locale } = useI18n()
 const label = (key: string, params: Record<string, string | number> = {}) =>
   t(`pos::pos_viewer.customer_display.${key}`, params)
-const scope = computed(() => new URLSearchParams(route.hash.slice(1)).get('scope') || '')
+const scope = computed(() => {
+  const raw = new URLSearchParams(route.hash.slice(1)).get('scope') || ''
+  try {
+    return raw.includes('%') ? decodeURIComponent(raw) : raw
+  } catch {
+    return raw
+  }
+})
 const {
   cart,
   connection,

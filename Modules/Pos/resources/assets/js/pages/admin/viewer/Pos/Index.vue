@@ -7,7 +7,8 @@ import type {
   PosProductLoadOptions,
 } from '@/modules/pos/contracts/posViewer.ts'
 import type { useQintrix } from '@/modules/printer/composables/qintrix.ts'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { posCustomerDisplayKey } from '@/modules/pos/composables/posCartContext'
 import { useDisplay } from 'vuetify'
 import { useI18n } from 'vue-i18n'
 import { useAuth } from '@/modules/auth/composables/auth.ts'
@@ -39,6 +40,7 @@ const emit = defineEmits<{
   (e: 'reset', cart?: Cart): void
 }>()
 const { can, hasRole } = useAuth()
+const customerDisplayController = inject(posCustomerDisplayKey, null)
 const sound = usePosSound()
 const showAssignWaiterDialog = ref(false)
 const canAssignOrderWaiter = computed(
@@ -72,8 +74,9 @@ const activeOperation = computed(() =>
 function showCustomerDisplay() {
   const route = router.resolve({
     name: 'public.pos.customer_display',
-    hash: `#scope=${encodeURIComponent(props.cart.draft.value?.key || '')}`,
+    hash: `#scope=${props.cart.draft.value?.key || ''}`,
   })
+  void customerDisplayController?.syncActiveOrderDisplay()
   window.open(route.href, 'forkiva-customer-display')
 }
 
@@ -124,6 +127,7 @@ const ordersDrawerVersion = ref(0)
 function invalidateOrderManagement() {
   ordersDrawerVersion.value++
   if (showTableViewerDrawer.value) tableViewerDrawerRef.value?.refresh()
+  void customerDisplayController?.syncActiveOrderDisplay()
 }
 
 function onClickAction(action: string) {
@@ -191,7 +195,26 @@ function resolvedRefundCancel() {
   } else if (showTableViewerDrawer.value) {
     tableViewerDrawerRef.value?.refreshTableDetails()
   }
+  void customerDisplayController?.syncActiveOrderDisplay()
 }
+
+watch(
+  [
+    () => paymentDialog.value.open,
+    () => paymentDialog.value.orderId,
+    () => viewOrderDetailsDialog.value.open,
+    () => viewOrderDetailsDialog.value.orderId,
+  ],
+  ([payOpen, payOrderId, detailsOpen, detailsOrderId]) => {
+    if (payOpen && payOrderId) {
+      void customerDisplayController?.inspectOrderForDisplay(payOrderId)
+    } else if (detailsOpen && detailsOrderId) {
+      void customerDisplayController?.inspectOrderForDisplay(detailsOrderId)
+    } else {
+      void customerDisplayController?.inspectOrderForDisplay(null)
+    }
+  },
+)
 
 function handleReset(cartData?: Cart) {
   invalidateOrderManagement()

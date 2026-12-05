@@ -2,7 +2,7 @@
 import PageStateWrapper from '@/modules/core/components/PageStateWrapper.vue'
 import { usePosViewer } from '@/modules/pos/composables/usePosViewer.ts'
 import { computed, provide } from 'vue'
-import { posCartKey } from '@/modules/pos/composables/posCartContext'
+import { posCartKey, posCustomerDisplayKey } from '@/modules/pos/composables/posCartContext'
 import { createPosSoundController, posSoundKey } from '@/modules/pos/composables/posSound'
 import ConfigurationErrors from '@/modules/pos/pages/admin/viewer/ConfigurationErrors/Index.vue'
 import Pos from '@/modules/pos/pages/admin/viewer/Pos/Index.vue'
@@ -23,8 +23,11 @@ const {
   initOrder,
   reset,
   qintrix,
+  inspectOrderForDisplay,
+  syncActiveOrderDisplay,
 } = usePosViewer()
 provide(posCartKey, cart)
+provide(posCustomerDisplayKey, { inspectOrderForDisplay, syncActiveOrderDisplay })
 provide(posSoundKey, createPosSoundController(computed(() => meta.value.sounds)))
 
 onBeforeMount(async () => {
