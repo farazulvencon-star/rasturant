@@ -66,7 +66,7 @@ class SettingService implements SettingServiceInterface
             'app_name' => setting('app_name', env('APP_NAME')),
             'logo' => Media::getCacheMedia(setting('logo'))?->url ?: asset('logo.png'),
             'logo_data_base64' => getLogoBase64(),
-            'favicon' => Media::getCacheMedia(setting('favicon'))?->url ?: asset('favicon.png'),
+            'favicon' => Media::getCacheMedia(setting('favicon'))?->url ?: asset('favicon.png?v=2'),
             'default_theme_mode' => (string) setting('default_theme_mode', 'light'),
             'theme_primary_color' => (string) setting('theme_primary_color', '#276E5C'),
             'theme_secondary_color' => (string) setting('theme_secondary_color', '#C79E5E'),

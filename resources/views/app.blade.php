@@ -6,8 +6,12 @@
 <head>
     <meta charset="UTF-8"/>
     <link
-        href="{{ Media::getCacheMedia(setting('favicon'))?->url ?: asset('favicon.png') }}"
+        href="{{ Media::getCacheMedia(setting('favicon'))?->url ?: asset('favicon.png?v=2') }}"
         rel="icon"
+    />
+    <link
+        href="{{ Media::getCacheMedia(setting('favicon'))?->url ?: asset('favicon.ico?v=2') }}"
+        rel="shortcut icon"
     />
     <meta
         content="width=device-width, initial-scale=1.0"
