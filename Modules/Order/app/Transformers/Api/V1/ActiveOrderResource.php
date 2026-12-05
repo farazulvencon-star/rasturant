@@ -51,6 +51,12 @@ class ActiveOrderResource extends JsonResource
             'products' => [
                 'count' => $this->products->count(),
                 'names' => implode(',', $this->products->pluck('name')->toArray()),
+                'items' => $this->products->map(fn ($item) => [
+                    'id' => $item->id,
+                    'name' => $item->name,
+                    'quantity' => $item->quantity,
+                    'status' => $item->status->toTrans(),
+                ])->values()->all(),
             ],
             'time' => dateTimeFormat($this->created_at, DateTimeFormat::Time),
             'date' => dateTimeFormat($this->created_at, DateTimeFormat::Date),

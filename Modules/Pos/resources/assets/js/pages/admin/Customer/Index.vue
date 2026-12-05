@@ -25,6 +25,7 @@ const scope = computed(() => {
 })
 const {
   cart,
+  activeOrdersList,
   connection,
   lastUpdated,
   loading,
@@ -71,6 +72,7 @@ watch(cart, (snapshot) => {
 const { isFullscreen, isSupported, toggle } = useFullscreen()
 const taxes = computed(() => summarizeCartTaxes(cart.value))
 const hasItems = computed(() => !!cart.value?.items.length)
+const showOrdersBoard = computed(() => !hasItems.value && (activeOrdersList?.value?.length ?? 0) > 0)
 const itemCountLabel = computed(() => label('item_count', { count: cart.value?.quantity ?? 0 }))
 const isStale = computed(() => ['offline', 'reconnecting'].includes(connection.value))
 const lastUpdateLabel = computed(() =>
@@ -199,9 +201,94 @@ onBeforeUnmount(() => {
 
     <div
       class="display-workspace"
-      :class="{ 'display-workspace-empty': !hasItems }"
+      :class="{
+        'display-workspace-empty': !hasItems && !showOrdersBoard,
+        'display-workspace-board': showOrdersBoard,
+      }"
     >
       <section
+        v-if="showOrdersBoard"
+        class="display-board"
+        aria-label="Live Orders"
+      >
+        <div class="board-header">
+          <div>
+            <h1>Active Orders</h1>
+            <p class="board-subtitle">{{ activeOrdersList.length }} active orders</p>
+          </div>
+          <span class="board-live-pill">Live Order Status</span>
+        </div>
+        <div class="board-grid">
+          <article
+            v-for="order in activeOrdersList"
+            :key="order.id"
+            class="board-card"
+          >
+            <header class="board-card-head">
+              <div class="board-order-id">
+                <strong class="board-order-num">#{{ order.order_number }}</strong>
+                <span class="board-order-meta">
+                  {{ order.type?.name || 'Order' }}
+                  <template v-if="order.table?.name"> · {{ order.table.name }}</template>
+                </span>
+              </div>
+              <span
+                class="board-status"
+                :class="`board-status--${order.status?.id || 'pending'}`"
+              >
+                {{ order.status?.name || 'Pending' }}
+              </span>
+            </header>
+
+            <div class="board-customer">
+              <VIcon
+                icon="tabler-user"
+                size="18"
+                aria-hidden="true"
+              />
+              <span>{{ order.customer_name || 'Walk-In Customer' }}</span>
+            </div>
+
+            <ul class="board-items">
+              <template v-if="order.products.items?.length">
+                <li
+                  v-for="item in order.products.items"
+                  :key="item.id"
+                  class="board-item"
+                >
+                  <span class="board-item-qty">{{ item.quantity }}×</span>
+                  <span class="board-item-name">{{ item.name }}</span>
+                </li>
+              </template>
+              <li
+                v-else
+                class="board-item"
+              >
+                <span class="board-item-qty">{{ order.products.count }}×</span>
+                <span class="board-item-name">{{ order.products.names }}</span>
+              </li>
+            </ul>
+
+            <footer class="board-card-foot">
+              <span class="board-time">{{ order.time || '' }}</span>
+              <div class="board-foot-right">
+                <span
+                  class="board-pay-pill"
+                  :class="order.payment_status?.id === 'paid' ? 'board-pay-pill--paid' : 'board-pay-pill--unpaid'"
+                >
+                  {{ order.payment_status?.name || 'Unpaid' }}
+                </span>
+                <strong class="board-total">
+                  <bdi>{{ order.total.formatted }}</bdi>
+                </strong>
+              </div>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <section
+        v-else
         class="display-order"
         :aria-label="label('your_order')"
         :aria-busy="connection === 'connecting'"
@@ -213,6 +300,18 @@ onBeforeUnmount(() => {
               <p class="order-meta">
                 <span>{{ itemCountLabel }}</span>
                 <span
+                  v-if="cart.customer?.name"
+                  class="order-reference"
+                >
+                  {{ cart.customer.name }}
+                </span>
+                <span
+                  v-if="cart.tableName"
+                  class="order-reference"
+                >
+                  {{ cart.tableName }}
+                </span>
+                <span
                   v-if="cart.orderReference"
                   class="order-reference"
                 >
@@ -220,17 +319,26 @@ onBeforeUnmount(() => {
                 </span>
               </p>
             </div>
-            <span
-              v-if="cart.orderType.name"
-              class="order-type"
-            >
-              <VIcon
-                icon="tabler-shopping-bag"
-                size="24"
-                aria-hidden="true"
-              />
-              {{ cart.orderType.name }}
-            </span>
+            <div class="order-badges">
+              <span
+                v-if="cart.orderStatus?.name"
+                class="board-status"
+                :class="`board-status--${cart.orderStatus.id || 'pending'}`"
+              >
+                {{ cart.orderStatus.name }}
+              </span>
+              <span
+                v-if="cart.orderType.name"
+                class="order-type"
+              >
+                <VIcon
+                  icon="tabler-shopping-bag"
+                  size="24"
+                  aria-hidden="true"
+                />
+                {{ cart.orderType.name }}
+              </span>
+            </div>
           </div>
           <ol
             class="display-items"

@@ -111,7 +111,19 @@ export function mapOrderShowToCustomerDisplayCart(
           tier: null,
           points: null,
         }
-      : null,
+      : {
+          name: 'Walk-In Customer',
+          tier: null,
+          points: null,
+        },
     orderReference: order.reference_no || (order.order_number ? `#${order.order_number}` : null),
+    orderNumber: order.order_number ? String(order.order_number) : null,
+    tableName: order.table?.name ? String(order.table.name) : null,
+    orderStatus: order.status
+      ? { id: order.status.id ?? null, name: order.status.name ?? null }
+      : null,
+    paymentStatus: order.payment_status
+      ? { id: order.payment_status.id ?? null, name: order.payment_status.name ?? null }
+      : null,
   }
 }

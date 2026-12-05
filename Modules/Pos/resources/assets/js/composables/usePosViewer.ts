@@ -1,6 +1,6 @@
 import { usePosDraftForm } from '@/modules/pos/composables/usePosDraftForm'
 import { listDrafts } from '@/modules/cart/services/draftStorage'
-import { activeOrders, quote, show as showOrder } from '@/modules/order/api/order.api'
+import { quote, show as showOrder } from '@/modules/order/api/order.api'
 import { useAuthStore } from '@/modules/auth/stores/authStore'
 import type { CustomerDisplayCart } from '@/modules/pos/contracts/customerDisplay'
 import { mapOrderShowToCustomerDisplayCart } from '@/modules/pos/utils/customerDisplayOrder'
@@ -84,9 +84,6 @@ export function usePosViewer() {
   const cart: UseCart = useCart('pos')
   let display: BroadcastChannel | null = null
   const selectedOrderDisplay = ref<CustomerDisplayCart | null>(null)
-  const activeOrderDisplay = ref<CustomerDisplayCart | null>(null)
-  let activeOrderFingerprint = ''
-  let syncingActiveOrder = false
   let inspectSequence = 0
 
   function publishDisplay() {
@@ -115,11 +112,15 @@ export function usePosViewer() {
             charges: value.charges,
             discount: value.discount,
             orderType: value.orderType,
-            customer: null,
+            customer: (value as any).customer?.name
+              ? { name: String((value as any).customer.name), tier: null, points: null }
+              : (cart.draft.value as any)?.customer?.name
+                ? { name: String((cart.draft.value as any).customer.name), tier: null, points: null }
+                : null,
+            tableName: form.value.table?.name ?? null,
             orderReference: cart.draft.value.order?.reference_no,
           }
-        : (selectedOrderDisplay.value ??
-          activeOrderDisplay.value ?? {
+        : (selectedOrderDisplay.value ?? {
             items: [],
             quantity: 0,
             subTotal: value.subTotal,
@@ -159,51 +160,8 @@ export function usePosViewer() {
   }
 
   async function syncActiveOrderDisplay() {
-    if (
-      syncingActiveOrder ||
-      !display ||
-      !form.value.branchId ||
-      !useAuthStore().isAuthenticated ||
-      cart.data.value.items.length > 0 ||
-      (typeof navigator !== 'undefined' && navigator.onLine === false)
-    ) {
-      return
-    }
-
-    syncingActiveOrder = true
-    try {
-      const response = await activeOrders(form.value.branchId, { per_page: 5 })
-      const list = response.data?.body?.data ?? []
-      const latestUnpaid = list.find(
-        (order: any) =>
-          order?.payment_status?.id !== 'paid' &&
-          !['cancelled', 'refunded', 'merged'].includes(String(order?.status?.id ?? '')),
-      )
-
-      if (!latestUnpaid) {
-        activeOrderFingerprint = ''
-        if (activeOrderDisplay.value !== null) {
-          activeOrderDisplay.value = null
-          publishDisplay()
-        }
-        return
-      }
-
-      const nextFingerprint = `${latestUnpaid.id}:${latestUnpaid.reference_no}:${latestUnpaid.total?.amount ?? 0}:${latestUnpaid.due_amount?.amount ?? 0}:${latestUnpaid.products?.count ?? 0}`
-      if (nextFingerprint === activeOrderFingerprint && activeOrderDisplay.value) {
-        return
-      }
-
-      const detailResponse = (await showOrder(latestUnpaid.reference_no || latestUnpaid.id)).data?.body
-      const mapped = mapOrderShowToCustomerDisplayCart(detailResponse)
-      activeOrderFingerprint = nextFingerprint
-      activeOrderDisplay.value = mapped
-      publishDisplay()
-    } catch {
-      // Keep last known display state on transient network error
-    } finally {
-      syncingActiveOrder = false
-    }
+    publishDisplay()
+    display?.postMessage({ type: 'refresh-orders' })
   }
 
   watch(
@@ -217,27 +175,21 @@ export function usePosViewer() {
         display.onmessage = (event) => {
           if (event.data?.type === 'request-snapshot') {
             publishDisplay()
-            void syncActiveOrderDisplay()
           }
         }
         publishDisplay()
-        void syncActiveOrderDisplay()
       }
     },
   )
   watch(
     cart.data,
-    (next) => {
+    () => {
       publishDisplay()
-      if (!next.items.length) {
-        void syncActiveOrderDisplay()
-      }
     },
     { deep: true },
   )
   const heartbeat = setInterval(() => {
     publishDisplay()
-    void syncActiveOrderDisplay()
   }, 5000)
   onBeforeUnmount(() => {
     display?.postMessage({ type: 'closed' })

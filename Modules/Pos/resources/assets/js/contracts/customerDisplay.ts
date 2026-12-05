@@ -1,10 +1,40 @@
 import type { Cart, CartItem } from '@/modules/cart/composables/cart.ts'
 
+export interface ActiveBoardOrderItem {
+  id: number | string
+  name: string
+  quantity: number
+  status?: { id?: string; name?: string } | null
+}
+
+export interface ActiveBoardOrder {
+  id: number | string
+  reference_no: string
+  order_number: string
+  customer_name: string
+  type: { id?: string | null; name?: string | null }
+  status: { id?: string | null; name?: string | null }
+  payment_status: { id?: string | null; name?: string | null }
+  total: { amount: number; formatted: string }
+  due_amount?: { amount: number; formatted: string } | null
+  table?: { id?: number | null; name?: string | null } | null
+  products: {
+    count: number
+    names: string
+    items?: ActiveBoardOrderItem[]
+  }
+  time?: string | null
+}
+
 export interface CustomerDisplayCart extends Pick<
   Cart,
   'quantity' | 'subTotal' | 'orderType' | 'taxes' | 'charges' | 'discount' | 'total'
 > {
   orderReference?: string | null
+  orderNumber?: string | null
+  tableName?: string | null
+  orderStatus?: { id?: string | null; name?: string | null } | null
+  paymentStatus?: { id?: string | null; name?: string | null } | null
   items: Array<
     Omit<CartItem, 'actions' | 'item' | 'loyaltyGift' | 'orderProduct'> & {
       item: { name: string; thumbnail?: string | null }
