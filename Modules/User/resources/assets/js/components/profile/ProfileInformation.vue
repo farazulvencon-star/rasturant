@@ -13,17 +13,23 @@ const { me, updateProfile } = useAccount()
 const accountId = store.getUser?.id
 const form = useForm({ name: '', email: '', username: '' })
 const original = ref({ ...form.state })
+const profilePhoto = ref<File | null>(null)
+const removeProfilePhoto = ref(false)
+const existingPhotoUrl = ref<string | null>(store.getUser?.profile_photo_url || null)
 const branch = ref('')
 const gender = ref('')
 const loading = ref(true)
 const failed = ref(false)
 const allowEdit = computed(() => can('admin.profiles.edit'))
-const dirty = computed(() =>
-  Object.keys(original.value).some(
-    (key) =>
-      form.state[key as keyof typeof form.state] !==
-      original.value[key as keyof typeof original.value],
-  ),
+const dirty = computed(
+  () =>
+    Object.keys(original.value).some(
+      (key) =>
+        form.state[key as keyof typeof form.state] !==
+        original.value[key as keyof typeof original.value],
+    ) ||
+    profilePhoto.value !== null ||
+    removeProfilePhoto.value,
 )
 const disabled = computed(
   () =>
@@ -49,6 +55,9 @@ async function loadProfile() {
       username: data.body.username,
     })
     original.value = { ...form.state }
+    existingPhotoUrl.value = data.body.profile_photo_url || null
+    profilePhoto.value = null
+    removeProfilePhoto.value = false
     branch.value = data.body.branch?.name || ''
     gender.value = data.body.gender?.name || ''
   } catch {
@@ -58,13 +67,33 @@ async function loadProfile() {
   }
 }
 
+watch(profilePhoto, (value) => {
+  if (value) {
+    removeProfilePhoto.value = false
+  }
+})
+
+function clearProfilePhoto() {
+  profilePhoto.value = null
+  removeProfilePhoto.value = true
+}
+
 async function submit() {
   if (disabled.value) return
-  const submitted = { ...form.state }
+  const baseState = { ...form.state }
+  const submitted: Record<string, unknown> = { ...baseState }
+  if (profilePhoto.value instanceof File) {
+    submitted.profile_photo = profilePhoto.value
+  } else if (removeProfilePhoto.value) {
+    submitted.remove_profile_photo = true
+  }
   const response = await form.submit(() => updateProfile(submitted), true)
   if (response && typeof response !== 'boolean' && store.getUser?.id === accountId) {
     store.setUser(response.data.body.user)
-    original.value = submitted
+    original.value = baseState
+    existingPhotoUrl.value = response.data.body.user?.profile_photo_url || null
+    profilePhoto.value = null
+    removeProfilePhoto.value = false
   }
 }
 onMounted(loadProfile)
@@ -169,6 +198,34 @@ onMounted(loadProfile)
               :model-value="gender"
               :label="t('user::attributes.users.gender')"
               readonly
+            />
+          </VCol>
+          <VCol cols="12">
+            <div class="d-flex align-center justify-space-between mb-2">
+              <span class="text-body-2 font-weight-medium">
+                {{ t('user::attributes.users.profile_photo') }}
+              </span>
+              <VBtn
+                v-if="allowEdit && ((existingPhotoUrl && !removeProfilePhoto) || profilePhoto)"
+                color="error"
+                size="small"
+                variant="text"
+                @click="clearProfilePhoto"
+              >
+                <VIcon
+                  icon="tabler-trash"
+                  start
+                />
+                {{ t('user::attributes.users.remove_profile_photo') }}
+              </VBtn>
+            </div>
+            <ProfilePhotoPicker
+              v-model="profilePhoto"
+              :disabled="!allowEdit || form.loading.value"
+              :error="!!form.errors.value.profile_photo"
+              :error-messages="form.errors.value.profile_photo"
+              :initial-url="removeProfilePhoto ? null : existingPhotoUrl"
+              :label="t('user::attributes.users.profile_photo')"
             />
           </VCol>
         </VRow>

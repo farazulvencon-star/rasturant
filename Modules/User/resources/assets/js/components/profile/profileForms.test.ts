@@ -24,6 +24,7 @@ const stubs = {
   VProgressCircular: true,
   VIcon: true,
   VCheckbox: true,
+  ProfilePhotoPicker: true,
   VTextField: field,
   VBtn: defineComponent({
     props: ['disabled', 'loading'],

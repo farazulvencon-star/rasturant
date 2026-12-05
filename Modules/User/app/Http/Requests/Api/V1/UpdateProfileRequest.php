@@ -25,6 +25,8 @@ class UpdateProfileRequest extends Request
                 "unique:users,username,$userId",
             ],
             'email' => "bail|required|email:rfc|max:50|unique:users,email,$userId",
+            'profile_photo' => 'nullable|file|image|mimes:jpeg,jpg,png,webp|max:5120',
+            'remove_profile_photo' => 'nullable|boolean',
         ];
     }
 

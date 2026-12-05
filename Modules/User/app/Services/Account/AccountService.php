@@ -3,6 +3,8 @@
 namespace Modules\User\Services\Account;
 
 use Carbon\Carbon;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -62,7 +64,18 @@ class AccountService implements AccountServiceInterface
             $trackedFields = ['name', 'username', 'email'];
             $original = $user->only($trackedFields);
 
-            $user->update($data);
+            /** @var UploadedFile|null $profilePhoto */
+            $profilePhoto = $data['profile_photo'] ?? null;
+            $removeProfilePhoto = (bool) ($data['remove_profile_photo'] ?? false);
+
+            $user->update(Arr::except($data, ['profile_photo', 'remove_profile_photo']));
+
+            if ($removeProfilePhoto) {
+                $user->clearProfilePhoto();
+            } elseif ($profilePhoto instanceof UploadedFile) {
+                $user->replaceProfilePhoto($profilePhoto);
+            }
+
             $user = $user->fresh();
 
             $changedFields = collect($trackedFields)
