@@ -149,6 +149,14 @@ html:not(#_never_) .v-overlay-container :is(
     border-color: var(--app-badge-primary-border) !important;
     background-color: var(--app-badge-primary-bg) !important;
     color: var(--app-badge-primary-text) !important;
+
+    &:not(.v-btn--disabled):hover,
+    &:not(.v-btn--disabled):active,
+    &:not(.v-btn--disabled):focus-visible {
+      border-color: var(--app-badge-primary-hover-border) !important;
+      background-color: var(--app-badge-primary-hover-bg) !important;
+      color: var(--app-badge-primary-hover-text) !important;
+    }
   }
 
   &.v-btn--variant-tonal.text-secondary,
@@ -157,6 +165,62 @@ html:not(#_never_) .v-overlay-container :is(
     border-color: var(--app-badge-secondary-border) !important;
     background-color: var(--app-badge-secondary-bg) !important;
     color: var(--app-badge-secondary-text) !important;
+
+    &:not(.v-btn--disabled):hover,
+    &:not(.v-btn--disabled):active,
+    &:not(.v-btn--disabled):focus-visible {
+      border-color: var(--app-badge-secondary-hover-border) !important;
+      background-color: var(--app-badge-secondary-hover-bg) !important;
+      color: var(--app-badge-secondary-hover-text) !important;
+    }
+  }
+
+  &.v-btn--variant-tonal.text-success,
+  &.v-btn--variant-outlined.text-success,
+  &.v-btn--variant-text.text-success {
+    &:not(.v-btn--disabled):hover,
+    &:not(.v-btn--disabled):active,
+    &:not(.v-btn--disabled):focus-visible {
+      border-color: var(--app-badge-success-border) !important;
+      background-color: var(--app-badge-success-bg) !important;
+      color: var(--app-badge-success-text) !important;
+    }
+  }
+
+  &.v-btn--variant-tonal.text-warning,
+  &.v-btn--variant-outlined.text-warning,
+  &.v-btn--variant-text.text-warning {
+    &:not(.v-btn--disabled):hover,
+    &:not(.v-btn--disabled):active,
+    &:not(.v-btn--disabled):focus-visible {
+      border-color: var(--app-badge-warning-border) !important;
+      background-color: var(--app-badge-warning-bg) !important;
+      color: var(--app-badge-warning-text) !important;
+    }
+  }
+
+  &.v-btn--variant-tonal.text-error,
+  &.v-btn--variant-outlined.text-error,
+  &.v-btn--variant-text.text-error {
+    &:not(.v-btn--disabled):hover,
+    &:not(.v-btn--disabled):active,
+    &:not(.v-btn--disabled):focus-visible {
+      border-color: var(--app-badge-error-border) !important;
+      background-color: var(--app-badge-error-bg) !important;
+      color: var(--app-badge-error-text) !important;
+    }
+  }
+
+  &.v-btn--variant-tonal.text-info,
+  &.v-btn--variant-outlined.text-info,
+  &.v-btn--variant-text.text-info {
+    &:not(.v-btn--disabled):hover,
+    &:not(.v-btn--disabled):active,
+    &:not(.v-btn--disabled):focus-visible {
+      border-color: var(--app-badge-info-border) !important;
+      background-color: var(--app-badge-info-bg) !important;
+      color: var(--app-badge-info-text) !important;
+    }
   }
 
   &.v-btn--variant-tonal.text-default,
@@ -165,6 +229,13 @@ html:not(#_never_) .v-overlay-container :is(
   &.v-btn--variant-tonal:not([class*='text-']),
   &.v-btn--variant-text:not([class*='text-']) {
     color: var(--app-text-primary) !important;
+
+    &:not(.v-btn--disabled):hover,
+    &:not(.v-btn--disabled):active,
+    &:not(.v-btn--disabled):focus-visible {
+      background-color: var(--app-badge-default-hover-bg) !important;
+      color: var(--app-badge-default-hover-text) !important;
+    }
   }
 }
 

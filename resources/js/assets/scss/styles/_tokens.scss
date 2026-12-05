@@ -42,10 +42,16 @@
   --app-badge-primary-bg: #e6f2ee;
   --app-badge-primary-text: #14532d;
   --app-badge-primary-border: #7cb8a6;
+  --app-badge-primary-hover-bg: #1e5749;
+  --app-badge-primary-hover-text: #ffffff;
+  --app-badge-primary-hover-border: #1e5749;
 
   --app-badge-secondary-bg: #f5e9d3;
   --app-badge-secondary-text: #5c4014;
   --app-badge-secondary-border: #c79e5e;
+  --app-badge-secondary-hover-bg: #e5cfa6;
+  --app-badge-secondary-hover-text: #1f2937;
+  --app-badge-secondary-hover-border: #9a7438;
 
   --app-badge-success-bg: #dcfce7;
   --app-badge-success-text: #14532d;
@@ -66,6 +72,8 @@
   --app-badge-default-bg: #e5e7eb;
   --app-badge-default-text: #1f2937;
   --app-badge-default-border: #9ca3af;
+  --app-badge-default-hover-bg: #d1d5db;
+  --app-badge-default-hover-text: #111827;
 
   // Typography Scale & Weights
   --app-font-family: 'Cairo', sans-serif;
@@ -110,10 +118,16 @@
   --app-badge-primary-bg: #1a3b31;
   --app-badge-primary-text: #d1fae5;
   --app-badge-primary-border: #3a947d;
+  --app-badge-primary-hover-bg: #276e5c;
+  --app-badge-primary-hover-text: #ffffff;
+  --app-badge-primary-hover-border: #4db396;
 
   --app-badge-secondary-bg: #3b2f1b;
   --app-badge-secondary-text: #fde68a;
   --app-badge-secondary-border: #c79e5e;
+  --app-badge-secondary-hover-bg: #544224;
+  --app-badge-secondary-hover-text: #fef3c7;
+  --app-badge-secondary-hover-border: #e0b978;
 
   --app-badge-success-bg: #14532d;
   --app-badge-success-text: #dcfce7;
@@ -134,4 +148,6 @@
   --app-badge-default-bg: #2a3733;
   --app-badge-default-text: #f3f4f6;
   --app-badge-default-border: #566963;
+  --app-badge-default-hover-bg: #33433e;
+  --app-badge-default-hover-text: #ffffff;
 }

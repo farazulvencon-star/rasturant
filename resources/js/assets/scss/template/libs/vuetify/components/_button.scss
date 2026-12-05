@@ -68,8 +68,6 @@ body .v-btn {
           &:active,
           &:focus {
             border-color: rgba(var(--v-theme-#{$color-name}-darken-1));
-            background-color: rgba(var(--v-theme-#{$color-name}-darken-1));
-            color: #fff !important;
 
             .v-btn__underlay {
               opacity: 0;
