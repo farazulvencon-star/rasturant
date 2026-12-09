@@ -107,7 +107,10 @@ class ReservationNotificationService implements ReservationNotificationServiceIn
             ? collect()
             : User::query()
                 ->withOutGlobalBranchPermission()
-                ->whereHas('roles', fn (Builder $query) => $query->whereIn('name', $globalRoles))
+                ->whereHas('roles', fn (Builder $query) => $query->whereIn(
+                    'name',
+                    NotificationWorkflowRecipientCatalog::expandGlobalAdminRoles($globalRoles)
+                ))
                 ->get();
 
         return $branchRecipients->merge($globalRecipients)->unique('id')->values();

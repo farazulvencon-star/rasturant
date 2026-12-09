@@ -202,9 +202,10 @@ class GiftCardNotificationService implements GiftCardNotificationServiceInterfac
 
                 if ($globalRoles !== []) {
                     $method = $branchId && $branchRoles !== [] ? 'orWhere' : 'where';
+                    $expandedGlobalRoles = NotificationWorkflowRecipientCatalog::expandGlobalAdminRoles($globalRoles);
 
-                    $query->{$method}(function (Builder $globalQuery) use ($globalRoles) {
-                        $globalQuery->whereHas('roles', fn (Builder $roleQuery) => $roleQuery->whereIn('name', $globalRoles));
+                    $query->{$method}(function (Builder $globalQuery) use ($expandedGlobalRoles) {
+                        $globalQuery->whereHas('roles', fn (Builder $roleQuery) => $roleQuery->whereIn('name', $expandedGlobalRoles));
                     });
                 }
             })

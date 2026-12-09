@@ -2,17 +2,21 @@
 import type { RuntimeNotificationItem } from '@/modules/notification/contracts/NotificationCenter.ts'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
+import { useToast } from 'vue-toastification'
 import NavbarAction from '@/app/layouts/components/NavbarAction.vue'
 import { useAuthStore } from '@/modules/auth/stores/authStore.ts'
 import { useNotificationCenterStore } from '@/modules/notification/stores/notificationCenterStore.ts'
 
 const { t } = useI18n()
+const toast = useToast()
 const authStore = useAuthStore()
 const store = useNotificationCenterStore()
-const { summaryLoading, unreadCount, recent } = storeToRefs(store)
+const { actionLoading, summaryLoading, unreadCount, recent } = storeToRefs(store)
 const route = useRoute()
 const router = useRouter()
 const menu = ref(false)
+const knownUnreadIds = ref<Set<string>>(new Set())
+const initializedSummary = ref(false)
 const activeUserId = computed(() => authStore.getUser?.id ?? null)
 
 const badgeContent = computed(() => (unreadCount.value > 99 ? '99+' : String(unreadCount.value)))
@@ -30,6 +34,14 @@ async function openAll(notificationId?: string) {
 }
 
 async function handleSelect(notification: RuntimeNotificationItem) {
+  if (!notification.read_at) {
+    try {
+      await store.markRead(notification.id)
+    } catch {
+      // Navigate to detail view even if optimistic read state fails.
+    }
+  }
+
   await openAll(notification.id)
 }
 
@@ -37,12 +49,37 @@ function handleFocus() {
   void store.fetchSummary()
 }
 
+watch(
+  () => recent.value.map((item) => ({ id: item.id, read_at: item.read_at, title: item.title, subject: item.subject })),
+  (items) => {
+    const unreadItems = items.filter((item) => !item.read_at)
+
+    if (!initializedSummary.value) {
+      if (!summaryLoading.value) {
+        knownUnreadIds.value = new Set(unreadItems.map((item) => item.id))
+        initializedSummary.value = true
+      }
+      return
+    }
+
+    const newlyArrived = unreadItems.filter((item) => !knownUnreadIds.value.has(item.id))
+    knownUnreadIds.value = new Set(unreadItems.map((item) => item.id))
+
+    for (const item of newlyArrived.slice(0, 2)) {
+      const label = item.title || item.subject || t('notification::notifications.notification')
+      toast.info(label)
+    }
+  },
+)
+
 watch(activeUserId, async (currentUserId, previousUserId) => {
   if (currentUserId === previousUserId) {
     return
   }
 
   menu.value = false
+  initializedSummary.value = false
+  knownUnreadIds.value = new Set()
   store.resetState()
 
   if (!currentUserId || route.meta?.target !== 'admin') {
@@ -108,14 +145,27 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <VBtn
-          color="primary"
-          size="small"
-          variant="text"
-          @click="openAll()"
-        >
-          {{ $t('notification::notifications.view_all') }}
-        </VBtn>
+        <div class="d-flex align-center gap-1">
+          <VBtn
+            v-if="unreadCount > 0"
+            color="primary"
+            :loading="actionLoading"
+            size="small"
+            variant="text"
+            @click="store.markAllRead()"
+          >
+            {{ $t('notification::notifications.mark_all_as_read') }}
+          </VBtn>
+
+          <VBtn
+            color="primary"
+            size="small"
+            variant="text"
+            @click="openAll()"
+          >
+            {{ $t('notification::notifications.view_all') }}
+          </VBtn>
+        </div>
       </div>
 
       <VDivider />

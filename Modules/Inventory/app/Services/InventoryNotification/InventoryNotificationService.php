@@ -100,7 +100,10 @@ class InventoryNotificationService implements InventoryNotificationServiceInterf
             ? collect()
             : User::query()
                 ->withOutGlobalBranchPermission()
-                ->whereHas('roles', fn (Builder $query) => $query->whereIn('name', $globalRoles))
+                ->whereHas('roles', fn (Builder $query) => $query->whereIn(
+                    'name',
+                    NotificationWorkflowRecipientCatalog::expandGlobalAdminRoles($globalRoles)
+                ))
                 ->get();
 
         return $branchRecipients

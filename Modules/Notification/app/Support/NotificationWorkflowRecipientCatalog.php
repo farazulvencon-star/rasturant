@@ -976,4 +976,22 @@ class NotificationWorkflowRecipientCatalog
     {
         return self::ACCOUNT_CREATED_TEMPLATES;
     }
+
+    /**
+     * Expand global admin role keys to include super admins when delivering notifications.
+     *
+     * @param  array<int, string>  $globalRoles
+     * @return array<int, string>
+     */
+    public static function expandGlobalAdminRoles(array $globalRoles): array
+    {
+        if (! in_array(DefaultRole::Admin->value, $globalRoles, true)) {
+            return $globalRoles;
+        }
+
+        return array_values(array_unique([
+            ...$globalRoles,
+            DefaultRole::SuperAdmin->value,
+        ]));
+    }
 }

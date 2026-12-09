@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Module;
 use Modules\Delivery\Models\DeliveryDriver;
 use Modules\Notification\Enums\NotificationContext;
+use Modules\User\Enums\DefaultRole;
 use Modules\User\Models\Role;
 use Modules\User\Models\User;
 
@@ -33,12 +34,18 @@ class NotificationRecipientRoleResolverService implements NotificationRecipientR
             ? $user->roles
             : $user->roles()->get(['name']);
 
-        return $roles
+        $keys = $roles
             ->pluck('name')
             ->filter()
             ->unique()
             ->values()
             ->all();
+
+        if (in_array(DefaultRole::SuperAdmin->value, $keys, true)) {
+            $keys[] = DefaultRole::Admin->value;
+        }
+
+        return array_values(array_unique($keys));
     }
 
     /** {@inheritDoc} */

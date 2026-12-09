@@ -511,6 +511,14 @@ class ServiceRegistryService implements ServiceRegistryServiceInterface
 
         $this->refreshSettingBinding();
 
+        if (
+            $categoryPayload['key'] === 'notifications'
+            && $enabled
+            && class_exists(\Modules\Notification\Database\Seeders\NotificationWorkflowDatabaseSeeder::class)
+        ) {
+            app(\Modules\Notification\Database\Seeders\NotificationWorkflowDatabaseSeeder::class)->run();
+        }
+
         return $this->show($category, $service);
     }
 
