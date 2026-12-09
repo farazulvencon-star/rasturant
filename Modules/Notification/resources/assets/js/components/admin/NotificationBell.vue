@@ -5,7 +5,22 @@ import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
 import NavbarAction from '@/app/layouts/components/NavbarAction.vue'
 import { useAuthStore } from '@/modules/auth/stores/authStore.ts'
+import {
+  attachAlertAudioUnlockListeners,
+  playAlertPattern,
+  unlockAlertAudio,
+} from '@/modules/core/utils/alertSound.ts'
 import { useNotificationCenterStore } from '@/modules/notification/stores/notificationCenterStore.ts'
+
+const SOUND_STORAGE_KEY = 'forkiva_notification_sound_enabled'
+
+function readSoundPreference(): boolean {
+  try {
+    return window.localStorage.getItem(SOUND_STORAGE_KEY) !== 'false'
+  } catch {
+    return true
+  }
+}
 
 const { t } = useI18n()
 const toast = useToast()
@@ -15,9 +30,23 @@ const { actionLoading, summaryLoading, unreadCount, recent } = storeToRefs(store
 const route = useRoute()
 const router = useRouter()
 const menu = ref(false)
+const soundEnabled = ref(readSoundPreference())
 const knownUnreadIds = ref<Set<string>>(new Set())
 const initializedSummary = ref(false)
 const activeUserId = computed(() => authStore.getUser?.id ?? null)
+
+function toggleSound() {
+  soundEnabled.value = !soundEnabled.value
+  try {
+    window.localStorage.setItem(SOUND_STORAGE_KEY, String(soundEnabled.value))
+  } catch {
+    // Ignore storage errors in restricted environments.
+  }
+
+  if (soundEnabled.value) {
+    playAlertPattern('notification_alert', { volume: 100, force: true })
+  }
+}
 
 const badgeContent = computed(() => (unreadCount.value > 99 ? '99+' : String(unreadCount.value)))
 const unreadCountText = computed(
@@ -65,6 +94,10 @@ watch(
     const newlyArrived = unreadItems.filter((item) => !knownUnreadIds.value.has(item.id))
     knownUnreadIds.value = new Set(unreadItems.map((item) => item.id))
 
+    if (newlyArrived.length > 0 && soundEnabled.value) {
+      playAlertPattern('notification_alert', { volume: 100 })
+    }
+
     for (const item of newlyArrived.slice(0, 2)) {
       const label = item.title || item.subject || t('notification::notifications.notification')
       toast.info(label)
@@ -91,6 +124,8 @@ watch(activeUserId, async (currentUserId, previousUserId) => {
 })
 
 onMounted(() => {
+  attachAlertAudioUnlockListeners()
+
   if (route.meta?.target === 'admin') {
     store.startPolling()
   }
@@ -120,6 +155,7 @@ onBeforeUnmount(() => {
               icon="tabler-bell"
               v-bind="{ ...props, ...tooltipProps }"
               variant="text"
+              @click="unlockAlertAudio()"
             />
 
             <span
@@ -146,6 +182,15 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="d-flex align-center gap-1">
+          <VBtn
+            :aria-label="soundEnabled ? 'Mute notification sound' : 'Unmute notification sound'"
+            :color="soundEnabled ? 'primary' : 'default'"
+            :icon="soundEnabled ? 'tabler-volume' : 'tabler-volume-off'"
+            size="small"
+            variant="text"
+            @click="toggleSound"
+          />
+
           <VBtn
             v-if="unreadCount > 0"
             color="primary"
