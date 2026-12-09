@@ -53,6 +53,7 @@ class OrderNotificationService implements OrderNotificationServiceInterface
     {
         $order->loadMissing([
             'branch',
+            'table',
             'customer',
             'waiter',
             'cashier',
@@ -175,7 +176,19 @@ class OrderNotificationService implements OrderNotificationServiceInterface
      */
     protected function orderNumber(Order $order): string
     {
-        return $order->order_number ?: ($order->reference_no ?: (string) $order->id);
+        $number = $order->order_number ?: ($order->reference_no ?: (string) $order->id);
+        $base = str_starts_with($number, '#') ? $number : "#$number";
+        $tableName = $order->table?->name;
+
+        if (filled($tableName)) {
+            return "$base ($tableName)";
+        }
+
+        if ($order->type) {
+            return "$base ({$order->type->trans()})";
+        }
+
+        return $base;
     }
 
     /**

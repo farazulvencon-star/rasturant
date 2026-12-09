@@ -99,9 +99,12 @@ export function usePosKitchenCompletionAlert(options: UsePosKitchenCompletionAle
         }
 
         for (const order of completedFromKitchen.slice(0, 2)) {
-          const orderLabel = order.order_number || order.reference_no || `#${order.id}`
+          const rawOrderNumber = String(order.order_number || order.reference_no || order.id)
+          const orderLabel = rawOrderNumber.startsWith('#') ? rawOrderNumber : `#${rawOrderNumber}`
+          const targetLabel = order.table?.name || order.type?.name || ''
+          const fullOrderLabel = targetLabel ? `${orderLabel} (${targetLabel})` : orderLabel
           const statusLabel = order.status?.name || (order.status?.id === 'served' ? 'Completed' : 'Ready')
-          toast.success(`${orderLabel} — ${statusLabel}`)
+          toast.success(`${fullOrderLabel} — ${statusLabel}`)
         }
       }
 

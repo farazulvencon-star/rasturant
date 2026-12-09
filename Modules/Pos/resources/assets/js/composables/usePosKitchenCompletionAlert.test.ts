@@ -43,7 +43,12 @@ describe('usePosKitchenCompletionAlert', () => {
         data: {
           body: {
             data: [
-              { id: 10, order_number: '#010', status: { id: 'preparing', name: 'Preparing' } },
+              {
+                id: 10,
+                order_number: '010',
+                table: { id: 3, name: 'Table 3' },
+                status: { id: 'preparing', name: 'Preparing' },
+              },
             ],
           },
         },
@@ -52,7 +57,12 @@ describe('usePosKitchenCompletionAlert', () => {
         data: {
           body: {
             data: [
-              { id: 10, order_number: '#010', status: { id: 'served', name: 'Completed' } },
+              {
+                id: 10,
+                order_number: '010',
+                table: { id: 3, name: 'Table 3' },
+                status: { id: 'served', name: 'Completed' },
+              },
             ],
           },
         },
@@ -80,7 +90,7 @@ describe('usePosKitchenCompletionAlert', () => {
     await flushPromises()
 
     expect(mocks.playAlertPattern).toHaveBeenCalledWith('notification_alert', { volume: 100 })
-    expect(mocks.toastSuccess).toHaveBeenCalledWith('#010 — Completed')
+    expect(mocks.toastSuccess).toHaveBeenCalledWith('#010 (Table 3) — Completed')
     expect(onOrderUpdated).toHaveBeenCalledTimes(1)
 
     wrapper.unmount()

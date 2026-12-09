@@ -99,7 +99,7 @@ watch(
     }
 
     for (const item of newlyArrived.slice(0, 2)) {
-      const label = item.title || item.subject || t('notification::notifications.notification')
+      const label = item.content || item.title || item.subject || t('notification::notifications.notification')
       toast.info(label)
     }
   },
