@@ -218,7 +218,7 @@ export const useNotificationCenterStore = defineStore('notification-center', () 
     }
 
     refresh()
-    pollingTimer.value = window.setInterval(refresh, 10_000)
+    pollingTimer.value = window.setInterval(refresh, 4_000)
   }
 
   const stopPolling = () => {
