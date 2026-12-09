@@ -13,6 +13,7 @@ import { useDisplay } from 'vuetify'
 import { useI18n } from 'vue-i18n'
 import { useAuth } from '@/modules/auth/composables/auth.ts'
 import { usePosSound } from '@/modules/pos/composables/posSound'
+import { usePosKitchenCompletionAlert } from '@/modules/pos/composables/usePosKitchenCompletionAlert'
 import { PosSoundAction } from '@/modules/pos/enums/posSound'
 import OrderDetailsDialog from '@/modules/pos/pages/admin/viewer/Pos/Dialogs/OrderDetails/Index.vue'
 import PaymentDialog from '@/modules/pos/pages/admin/viewer/Pos/Dialogs/Payment/Index.vue'
@@ -129,6 +130,12 @@ function invalidateOrderManagement() {
   if (showTableViewerDrawer.value) tableViewerDrawerRef.value?.refresh()
   void customerDisplayController?.syncActiveOrderDisplay()
 }
+
+usePosKitchenCompletionAlert({
+  branchId: computed(() => props.form.branchId),
+  enabled: computed(() => can('admin.orders.active')),
+  onOrderUpdated: invalidateOrderManagement,
+})
 
 function onClickAction(action: string) {
   if (action === 'assign_waiter' && canAssignOrderWaiter.value) {

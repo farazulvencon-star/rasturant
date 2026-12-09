@@ -615,6 +615,7 @@ class NotificationWorkflowRecipientCatalog
                 DefaultRole::Customer->value,
                 DefaultRole::Waiter->value,
                 DefaultRole::Kitchen->value,
+                DefaultRole::Cashier->value,
                 ...self::branchAdminRoles(),
             ];
     }
