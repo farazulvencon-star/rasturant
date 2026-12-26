@@ -29,3 +29,31 @@ php artisan route:cache
 ```
 
 > **নোট:** যেহেতু `public/build` ইতিমধ্যেই GitHub-এ যুক্ত আছে, তাই Hostinger সার্ভারে Node বা `yarn build` চালানোর প্রয়োজন হবে না।
+
+## টেবিল QR পেজ ও EPS পেমেন্ট চালু করা
+
+`main`-এ মার্জ করলেই কোড লাইভ হয়, তাই আগে ডাটাবেজের ব্যাকআপ নিন। এরপর সার্ভারে একবার:
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force      # নতুন online_payments টেবিল
+nano .env                        # নিচের EPS মানগুলো বসান (GitHub-এ কখনো নয়)
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+```
+
+```env
+EPS_ENABLED=true
+EPS_SANDBOX=true                 # পরীক্ষা শেষে false
+EPS_MERCHANT_ID=
+EPS_STORE_ID=
+EPS_USERNAME=
+EPS_PASSWORD=
+EPS_HASH_KEY=
+```
+
+1. **Settings → Table QR Ordering**-এ ওয়াইফাই, WhatsApp নম্বর ও Google রিভিউ লিংক দিন। কোনো ঘর খালি রাখলে সেই বাটন দেখাবে না।
+2. hPanel → **Cron Jobs**-এ প্রতি মিনিটে `php artisan schedule:run` দিন (আগে না থাকলে)। কাস্টমার পেমেন্টের পর ব্রাউজার বন্ধ করলেও এতে বিল মিটবে।
+3. রসিদ সেই রেজিস্টার থেকে বের হবে যেখানে POS স্ক্রিন খোলা আছে এবং Qintrix প্রিন্টার সেট করা।
+4. Sandbox-এ সফল, বাতিল ও ব্যর্থ পেমেন্ট পরীক্ষা করে তারপর `EPS_SANDBOX=false` করুন, আর ছোট অঙ্কের একটি আসল পেমেন্ট দিয়ে মিলিয়ে নিন।

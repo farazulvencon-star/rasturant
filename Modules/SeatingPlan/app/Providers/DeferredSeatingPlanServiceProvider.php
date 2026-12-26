@@ -10,6 +10,8 @@ use Modules\SeatingPlan\Services\SeatingPlanNotification\SeatingPlanNotification
 use Modules\SeatingPlan\Services\SeatingPlanNotification\SeatingPlanNotificationServiceInterface;
 use Modules\SeatingPlan\Services\Table\TableService;
 use Modules\SeatingPlan\Services\Table\TableServiceInterface;
+use Modules\SeatingPlan\Services\TableHub\TableHubService;
+use Modules\SeatingPlan\Services\TableHub\TableHubServiceInterface;
 use Modules\SeatingPlan\Services\TableMerge\TableMergeService;
 use Modules\SeatingPlan\Services\TableMerge\TableMergeServiceInterface;
 use Modules\SeatingPlan\Services\TableQrOrder\TableQrOrderService;
@@ -55,6 +57,11 @@ class DeferredSeatingPlanServiceProvider extends ServiceProvider implements Defe
         );
 
         $this->app->singleton(
+            abstract: TableHubServiceInterface::class,
+            concrete: fn ($app) => $app->make(TableHubService::class)
+        );
+
+        $this->app->singleton(
             abstract: SeatingPlanNotificationServiceInterface::class,
             concrete: fn ($app) => $app->make(SeatingPlanNotificationService::class)
         );
@@ -72,6 +79,7 @@ class DeferredSeatingPlanServiceProvider extends ServiceProvider implements Defe
             TableViewerServiceInterface::class,
             TableQrOrderServiceInterface::class,
             TableMergeServiceInterface::class,
+            TableHubServiceInterface::class,
             SeatingPlanNotificationServiceInterface::class,
         ];
     }

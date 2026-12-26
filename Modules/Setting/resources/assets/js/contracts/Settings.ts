@@ -147,6 +147,11 @@ export interface TableQrOrderingSettings {
   table_qr_allow_discount_code: boolean
   table_qr_register_session_strategy: string
   table_qr_cart_expires_minutes: number
+  table_hub_wifi_ssid: string | null
+  table_hub_wifi_password: string | null
+  table_hub_whatsapp_number: string | null
+  table_hub_review_url: string | null
+  table_hub_pay_after_ready: boolean
 }
 
 export interface TableQrOrderingSettingsMeta {

@@ -16,6 +16,12 @@ return [
     'table_qr_no_open_session_customer' => 'Ordering is temporarily unavailable. Please ask a staff member for help.',
     'table_qr_note_prefix' => 'QR customer note:',
     'table_qr_customer_errors' => [
+        'no_active_bill' => 'There is no open bill for this table.',
+        'payment_needs_staff' => 'Please ask a staff member to help with this bill.',
+        'online_payment_unavailable' => 'Online payment is not available right now. Please pay at the counter.',
+        'payment_after_food_ready' => 'You can pay online once all your food is ready.',
+        'payment_gateway_unavailable' => 'The payment service is not responding. Please try again or pay at the counter.',
+        'payment_in_progress' => 'A payment for this bill is already starting. Please wait a moment.',
         'cart_empty' => 'Your cart is empty.',
         'discount_code_disabled' => 'Discount codes are not available for this table order.',
         'discount_code_invalid' => "This discount code can't be applied to your cart.",

@@ -150,6 +150,11 @@ class SettingService implements SettingServiceInterface
                 'table_qr_allow_discount_code' => $settings['table_qr_allow_discount_code'] ?? false,
                 'table_qr_register_session_strategy' => $settings['table_qr_register_session_strategy'] ?? 'latest_opened',
                 'table_qr_cart_expires_minutes' => $settings['table_qr_cart_expires_minutes'] ?? 120,
+                'table_hub_wifi_ssid' => $settings['table_hub_wifi_ssid'] ?? null,
+                'table_hub_wifi_password' => $settings['table_hub_wifi_password'] ?? null,
+                'table_hub_whatsapp_number' => $settings['table_hub_whatsapp_number'] ?? null,
+                'table_hub_review_url' => $settings['table_hub_review_url'] ?? null,
+                'table_hub_pay_after_ready' => $settings['table_hub_pay_after_ready'] ?? true,
             ],
             SettingSection::Application => [
                 'app_name' => Setting::decodeStoredPayload(

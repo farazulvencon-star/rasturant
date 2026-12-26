@@ -55,7 +55,8 @@ class OrderPaymentService implements OrderPaymentServiceInterface
 
         abort_unless($order->allowAddPayment(), 400, __('order::messages.order_payment_not_allowed'));
 
-        $user = auth()->user();
+        // Verified gateway payments settle without a signed-in cashier.
+        $userId = auth()->id();
 
         $scale = Currency::subunit($order->currency);
         $factor = 10 ** $scale;
@@ -127,7 +128,7 @@ class OrderPaymentService implements OrderPaymentServiceInterface
             }
 
             $payments[] = [
-                'cashier_id' => $user->id,
+                'cashier_id' => $userId,
                 'method' => $payment['method'],
                 'amount' => $minor / $factor,
                 'customer_given_amount' => $isFirstCash ? $cashGiven : null,
@@ -138,12 +139,12 @@ class OrderPaymentService implements OrderPaymentServiceInterface
             ];
         }
 
-        DB::transaction(function () use ($order, $payments, $isOrderComplete, $user, $session) {
+        DB::transaction(function () use ($order, $payments, $isOrderComplete, $userId, $session) {
             $storedPayments = $order->storePayments($payments);
             $this->storeGiftCardRedemptionsForPayments($order, $storedPayments);
             $updateData = [
                 'closed_at' => $isOrderComplete && $order->type === OrderType::DineIn ? now() : null,
-                'cashier_id' => $user->id,
+                'cashier_id' => $userId ?? $order->cashier_id,
                 'pos_session_id' => $order->pos_session_id ?: $session->id,
             ];
 
@@ -165,7 +166,7 @@ class OrderPaymentService implements OrderPaymentServiceInterface
                     new OrderUpdateStatus(
                         order: $order,
                         status: $newStatus,
-                        changedById: $user->id,
+                        changedById: $userId,
                     )
                 );
             }
@@ -203,7 +204,8 @@ class OrderPaymentService implements OrderPaymentServiceInterface
     {
         abort_if($orders->count() === 0, 400, __('order::messages.order_payment_not_allowed'));
 
-        $user = auth()->user();
+        // Verified gateway payments settle without a signed-in cashier.
+        $userId = auth()->id();
 
         $scale = Currency::subunit($orders[0]->currency);
         $factor = 10 ** $scale;
@@ -295,7 +297,7 @@ class OrderPaymentService implements OrderPaymentServiceInterface
                 }
 
                 $perOrderPayments[$order->id][] = [
-                    'cashier_id' => $user->id,
+                    'cashier_id' => $userId,
                     'method' => $payment['method'],
                     'amount' => $amount,
                     'customer_given_amount' => $isFirstMergeCash ? $mergeCashGiven : null,
@@ -313,7 +315,7 @@ class OrderPaymentService implements OrderPaymentServiceInterface
 
         $merge = TableMerge::query()->findOrFail($orders->first()->table_merge_id);
 
-        DB::transaction(function () use ($orders, $user, $merge, $session, $perOrderPayments, $orderPaidMinor, $orderDueMinor) {
+        DB::transaction(function () use ($orders, $userId, $merge, $session, $perOrderPayments, $orderPaidMinor, $orderDueMinor) {
             /** @var Order $order */
             foreach ($orders as $order) {
                 $dueMinor = $orderDueMinor[$order->id];
@@ -327,7 +329,7 @@ class OrderPaymentService implements OrderPaymentServiceInterface
                 $order->update([
                     'status' => $isOrderComplete ? OrderStatus::Completed : $order->status,
                     'closed_at' => $isOrderComplete ? now() : null,
-                    'cashier_id' => $user->id,
+                    'cashier_id' => $userId ?? $order->cashier_id,
                     'pos_session_id' => $order->pos_session_id ?: $session->id,
                 ]);
 
@@ -336,7 +338,7 @@ class OrderPaymentService implements OrderPaymentServiceInterface
                         new OrderUpdateStatus(
                             order: $order,
                             status: OrderStatus::Completed,
-                            changedById: $user->id,
+                            changedById: $userId,
                         )
                     );
                 }
@@ -347,7 +349,7 @@ class OrderPaymentService implements OrderPaymentServiceInterface
                 $tables = $query->get();
                 $query->update(['current_merge_id' => null]);
                 $tables->each(fn (Table $table) => $table->updateStatusWithEvent(TableStatus::Available));
-                $merge->update(['closed_at' => now(), 'closed_by' => $user->id]);
+                $merge->update(['closed_at' => now(), 'closed_by' => $userId]);
                 event(new OrderMergeBillingPaid($merge));
             }
         });

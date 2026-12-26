@@ -55,6 +55,11 @@ class SaveSettingRequest extends Request
                 'table_qr_allow_discount_code' => 'required|boolean',
                 'table_qr_register_session_strategy' => ['required', Rule::in(['latest_opened', 'earliest_opened'])],
                 'table_qr_cart_expires_minutes' => 'required|integer|min:5|max:1440',
+                'table_hub_wifi_ssid' => 'nullable|string|max:32',
+                'table_hub_wifi_password' => 'nullable|string|min:8|max:63',
+                'table_hub_whatsapp_number' => ['nullable', 'string', 'regex:/^\+?[0-9][0-9 -]{9,18}$/'],
+                'table_hub_review_url' => 'nullable|url:https|max:500',
+                'table_hub_pay_after_ready' => 'sometimes|boolean',
             ],
             SettingSection::Application => [
                 ...$this->getTranslationRules(['app_name' => 'required|min:1|max:200']),

@@ -273,4 +273,21 @@ return [
     'no_items_added_yet' => 'No Items Added Yet.',
     'no_options_selected' => 'No Options Selected',
     'order_summary' => 'Order Summary',
+
+    'online_payments' => [
+        'received' => 'Online payment received: {amount} · Order {order} · Table {table}',
+        'print_failed' => 'Order {order} is paid online, but its receipt was not printed. Print it from the order list.',
+        'review_title' => 'Online payment {amount} needs attention · Order {order} · Table {table}',
+        'transaction' => 'EPS transaction: {id}',
+        'handled' => 'Mark as handled',
+        'reasons' => [
+            'waiting' => 'EPS confirmed this money. It is being added to the order.',
+            'no_open_pos_session' => 'EPS confirmed this money. Open a register session to add it to the order.',
+            'amount_exceeds_due' => 'The guest paid more than the order now owes. Refund the difference or record it manually.',
+            'order_closed' => 'The order was cancelled or closed before the money arrived. Refund the guest.',
+            'order_missing' => 'The order no longer exists. Refund the guest.',
+            'gateway_mismatch' => 'The amount reported by EPS does not match the bill. Check it in the EPS panel.',
+            'posting_refused' => 'The order could not accept this payment. Check it and record the payment manually.',
+        ],
+    ],
 ];

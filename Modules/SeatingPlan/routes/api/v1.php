@@ -2,6 +2,7 @@
 
 use Modules\SeatingPlan\Http\Controllers\Api\V1\FloorController;
 use Modules\SeatingPlan\Http\Controllers\Api\V1\TableController;
+use Modules\SeatingPlan\Http\Controllers\Api\V1\TableHubController;
 use Modules\SeatingPlan\Http\Controllers\Api\V1\TableMergeController;
 use Modules\SeatingPlan\Http\Controllers\Api\V1\TableQrOrderController;
 use Modules\SeatingPlan\Http\Controllers\Api\V1\TableViewerController;
@@ -55,6 +56,12 @@ Route::controller(TableQrOrderController::class)
         Route::get('tracking', 'tracking')->middleware('throttle:table_qr_context');
         Route::post('quote', 'quote')->middleware('throttle:table_qr_quote');
         Route::post('submit', 'submit')->middleware('throttle:table_qr_submit');
+    });
+
+Route::controller(TableHubController::class)
+    ->prefix('table-hub/{uuid}')->whereUuid('uuid')->withoutMiddleware('auth')->group(function () {
+        Route::get('/', 'show')->middleware('throttle:table_qr_context');
+        Route::post('pay', 'pay')->middleware('throttle:table_qr_submit');
     });
 
 Route::controller(TableViewerController::class)

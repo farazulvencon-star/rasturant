@@ -92,6 +92,8 @@ return [
     'table_qr_ordering_settings' => 'Table QR Ordering',
     'table_qr_ordering_description' => 'Controls whether customers can place dine-in orders from table QR codes.',
     'table_qr_cart_expiry_hint' => 'Expired QR carts are cleared on the next customer action. Default is 120 minutes.',
+    'table_hub_settings' => 'Table QR landing page',
+    'table_hub_description' => 'Shown to guests as soon as they scan a table QR code. Leave a field empty to hide its button.',
     'passkeys_description' => 'Allow users to register and sign in with Face ID, Touch ID, Windows Hello, or a security key.',
     'passkeys_domain_hint' => 'Enter only the website host, without https://, a port, or a path. It must match the domain users open.',
     'passkeys_origins_hint' => 'Add every exact web origin that may start a passkey request, including https:// and any non-standard port.',
