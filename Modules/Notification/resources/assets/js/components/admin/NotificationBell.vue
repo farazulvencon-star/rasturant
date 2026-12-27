@@ -79,7 +79,7 @@ function handleFocus() {
 }
 
 watch(
-  () => recent.value.map((item) => ({ id: item.id, read_at: item.read_at, title: item.title, subject: item.subject })),
+  () => recent.value.map((item) => ({ id: item.id, read_at: item.read_at, title: item.title, subject: item.subject, content: item.content })),
   (items) => {
     const unreadItems = items.filter((item) => !item.read_at)
 

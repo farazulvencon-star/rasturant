@@ -1,4 +1,4 @@
-import axios, { type AxiosAdapter, type AxiosRequestConfig, type AxiosResponse } from 'axios'
+import axios, { type AxiosAdapter, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 import { isOfflineShell } from './desktopBridge'
 import {
   buildOfflineReceiptHtml,
@@ -612,7 +612,7 @@ async function resolveOfflineRequest(config: AxiosRequestConfig): Promise<AxiosR
   errorResponse(config, 503, 'Offline mode active. This action requires Wi-Fi connection.')
 }
 
-export function installOfflineAdapter(httpInstance: typeof http): void {
+export function installOfflineAdapter(httpInstance: AxiosInstance): void {
   const defaultAdapter = axios.getAdapter(httpInstance.defaults.adapter || axios.defaults.adapter) as AxiosAdapter
 
   httpInstance.interceptors.request.use((config) => {
