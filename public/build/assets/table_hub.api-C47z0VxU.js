@@ -1,0 +1,1 @@
+import{h as e}from"./app-DodpqWrA.js";function b(a,t,r){return e.get(`/v1/table-hub/${a}`,{params:{token:t,payment:r}})}function n(a,t,r){return e.post(`/v1/table-hub/${a}/pay`,r,{params:{token:t}})}function p(){return e.get("/v1/tables/qr-cards")}export{b as a,p as g,n as p};
