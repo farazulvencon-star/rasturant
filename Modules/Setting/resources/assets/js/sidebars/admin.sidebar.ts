@@ -85,6 +85,15 @@ export const adminSidebar: SidebarList = {
           sort: 8,
         },
         {
+          key: 'admin.settings.payment_gateway',
+          label: 'setting::settings.sections.payment_gateway',
+          to: { name: 'admin.settings.payment_gateway' },
+          icon: 'tabler-credit-card',
+          exact: true,
+          permission: 'admin.settings.edit',
+          sort: 8,
+        },
+        {
           key: 'admin.settings.pwa',
           label: 'setting::settings.sections.pwa',
           to: { name: 'admin.settings.pwa' },

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import GuestWifiSettings from '@/modules/seatingPlan/components/GuestWifiSettings.vue'
 import type {
   TableQrOrderingSettings,
   TableQrOrderingSettingsMeta,
@@ -31,6 +32,14 @@ const form = useForm<TableQrOrderingSettings>({
   table_qr_allow_discount_code: false,
   table_qr_register_session_strategy: 'latest_opened',
   table_qr_cart_expires_minutes: 120,
+  table_hub_wifi_ssid: null,
+  table_hub_wifi_password: null,
+  table_hub_wifi_portal_enabled: false,
+  table_hub_wifi_durations: '30,60,120',
+  table_hub_wifi_cooldown_hours: 12,
+  table_hub_whatsapp_number: null,
+  table_hub_review_url: null,
+  table_hub_pay_after_ready: true,
 })
 
 function submit() {
@@ -152,6 +161,84 @@ function submit() {
               :hint="t('setting::settings.table_qr_cart_expiry_hint')"
               :label="t('setting::attributes.settings.table_qr_cart_expires_minutes')"
               persistent-hint
+            />
+          </VCol>
+
+          <VCol cols="12">
+            <div class="text-subtitle-1 font-weight-medium mb-2">
+              {{ t('setting::settings.table_hub_settings') }}
+            </div>
+
+            <div class="text-body-2 text-medium-emphasis">
+              {{ t('setting::settings.table_hub_description') }}
+            </div>
+          </VCol>
+
+          <VCol
+            cols="12"
+            sm="6"
+          >
+            <VTextField
+              v-model="form.state.table_hub_wifi_ssid"
+              clearable
+              :error="!!form.errors.value?.table_hub_wifi_ssid"
+              :error-messages="form.errors.value?.table_hub_wifi_ssid"
+              :label="t('setting::attributes.settings.table_hub_wifi_ssid')"
+            />
+          </VCol>
+
+          <VCol
+            cols="12"
+            sm="6"
+          >
+            <VTextField
+              v-model="form.state.table_hub_wifi_password"
+              clearable
+              :error="!!form.errors.value?.table_hub_wifi_password"
+              :error-messages="form.errors.value?.table_hub_wifi_password"
+              :label="t('setting::attributes.settings.table_hub_wifi_password')"
+            />
+          </VCol>
+
+          <GuestWifiSettings
+            v-model:cooldown="form.state.table_hub_wifi_cooldown_hours"
+            v-model:durations="form.state.table_hub_wifi_durations"
+            v-model:enabled="form.state.table_hub_wifi_portal_enabled"
+            :errors="form.errors.value"
+          />
+
+          <VCol
+            cols="12"
+            sm="6"
+          >
+            <VTextField
+              v-model="form.state.table_hub_whatsapp_number"
+              clearable
+              :error="!!form.errors.value?.table_hub_whatsapp_number"
+              :error-messages="form.errors.value?.table_hub_whatsapp_number"
+              :label="t('setting::attributes.settings.table_hub_whatsapp_number')"
+            />
+          </VCol>
+
+          <VCol
+            cols="12"
+            sm="6"
+          >
+            <VTextField
+              v-model="form.state.table_hub_review_url"
+              clearable
+              :error="!!form.errors.value?.table_hub_review_url"
+              :error-messages="form.errors.value?.table_hub_review_url"
+              :label="t('setting::attributes.settings.table_hub_review_url')"
+            />
+          </VCol>
+
+          <VCol cols="12">
+            <VSwitch
+              v-model="form.state.table_hub_pay_after_ready"
+              color="primary"
+              hide-details="auto"
+              :label="t('setting::attributes.settings.table_hub_pay_after_ready')"
             />
           </VCol>
         </VRow>

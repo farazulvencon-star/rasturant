@@ -1,11 +1,13 @@
 <script lang="ts" setup>
 import PageStateWrapper from '@/modules/core/components/PageStateWrapper.vue'
+import { useOnlinePayments } from '@/modules/pos/composables/onlinePayments.ts'
 import { usePosViewer } from '@/modules/pos/composables/usePosViewer.ts'
 import { computed, provide } from 'vue'
 import { posCartKey, posCustomerDisplayKey } from '@/modules/pos/composables/posCartContext'
 import { createPosSoundController, posSoundKey } from '@/modules/pos/composables/posSound'
 import ConfigurationErrors from '@/modules/pos/pages/admin/viewer/ConfigurationErrors/Index.vue'
 import Pos from '@/modules/pos/pages/admin/viewer/Pos/Index.vue'
+import OnlinePaymentReviews from '@/modules/pos/pages/admin/viewer/OnlinePaymentReviews.vue'
 import TopHeader from './TopHeader.vue'
 import './styles/workspace.scss'
 import './styles/products.scss'
@@ -26,6 +28,12 @@ const {
   inspectOrderForDisplay,
   syncActiveOrderDisplay,
 } = usePosViewer()
+const { reviews: onlinePaymentReviews, acknowledge: acknowledgeOnlinePayment } = useOnlinePayments({
+  branchId: computed(() => form.value.branchId as number | null),
+  registerId: computed(() => form.value.registerId as number | null),
+  qintrix,
+  onPaid: () => void syncActiveOrderDisplay(),
+})
 provide(posCartKey, cart)
 provide(posCustomerDisplayKey, { inspectOrderForDisplay, syncActiveOrderDisplay })
 provide(posSoundKey, createPosSoundController(computed(() => meta.value.sounds)))
@@ -41,6 +49,11 @@ onBeforeMount(async () => {
     :cart="cart"
     :form="form"
     :meta="meta"
+  />
+
+  <OnlinePaymentReviews
+    :payments="onlinePaymentReviews"
+    @acknowledge="acknowledgeOnlinePayment"
   />
 
   <PageStateWrapper

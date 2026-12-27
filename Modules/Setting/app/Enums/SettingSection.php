@@ -22,4 +22,5 @@ enum SettingSection: string
     case PasswordRecovery = 'password_recovery';
     case TwoFactor = 'two_factor';
     case TableQrOrdering = 'table_qr_ordering';
+    case PaymentGateway = 'payment_gateway';
 }

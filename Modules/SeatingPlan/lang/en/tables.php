@@ -168,4 +168,20 @@ return [
         'view_order' => 'View order',
         'your_order' => 'Your order',
     ],
+
+    'qr_cards' => [
+        'title' => 'Print table cards',
+        'description' => 'Every table gets its own QR code as soon as you add it. Print the card and place it on the matching table.',
+        'print_all' => 'Print all cards',
+        'print_one' => 'Print this card',
+        'empty' => 'There are no active tables to print.',
+        'scan' => 'Scan me',
+        'scan_local' => 'ক্যামেরায় স্ক্যান করুন',
+        'wifi' => 'Wi-Fi',
+        'bill' => 'Bill & payment',
+        'whatsapp' => 'WhatsApp',
+        'review' => 'Google review',
+        'ready' => 'The QR code for {table} is ready',
+        'show_all' => 'Show all cards',
+    ],
 ];

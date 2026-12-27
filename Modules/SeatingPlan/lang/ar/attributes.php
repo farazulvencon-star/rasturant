@@ -38,4 +38,9 @@ return [
         'customer_note' => 'ملاحظة العميل',
         'discount_code' => 'رمز الخصم',
     ],
+
+    'table_hub' => [
+        'name' => 'الاسم',
+        'phone' => 'رقم الجوال',
+    ],
 ];

@@ -18,6 +18,15 @@ const adminRoutes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'qr-cards',
+        name: 'admin.tables.qr_cards',
+        component: () => import('@/modules/seatingPlan/pages/admin/table/QrCards.vue'),
+        meta: {
+          title: 'seatingplan::tables.qr_cards.title',
+          permission: 'admin.tables.index',
+        },
+      },
+      {
         path: 'create',
         name: 'admin.tables.create',
         component: () => import('@/modules/seatingPlan/pages/admin/table/Create.vue'),

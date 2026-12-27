@@ -36,6 +36,15 @@ const adminRoutes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'payment-gateway',
+        name: 'admin.settings.payment_gateway',
+        component: () => import('@/modules/setting/pages/admin/setting/PaymentGateway.vue'),
+        meta: {
+          title: 'setting::settings.sections.payment_gateway',
+          permission: 'admin.settings.edit',
+        },
+      },
+      {
         path: 'application',
         name: 'admin.settings.application',
         component: () => import('@/modules/setting/pages/admin/setting/Application.vue'),

@@ -38,4 +38,9 @@ return [
         'customer_note' => 'Customer note',
         'discount_code' => 'Discount code',
     ],
+
+    'table_hub' => [
+        'name' => 'Name',
+        'phone' => 'Mobile number',
+    ],
 ];

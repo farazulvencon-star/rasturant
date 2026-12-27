@@ -19,6 +19,7 @@ describe('settings workspace sidebar', () => {
       'admin.settings.pos',
       'admin.settings.kitchen',
       'admin.settings.table_qr_ordering',
+      'admin.settings.payment_gateway',
       'admin.settings.pwa',
       'admin.settings.two_factor',
       'admin.settings.passkeys',

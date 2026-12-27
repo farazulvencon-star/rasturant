@@ -7,6 +7,7 @@ use Modules\Core\Support\ModuleFeature;
 use Modules\Currency\Currency;
 use Modules\Currency\Enums\ExchangeService;
 use Modules\Media\Models\Media;
+use Modules\Payment\Services\Eps\EpsConfiguration;
 use Modules\Pdf\Services\Settings\PdfSettingsManagerInterface;
 use Modules\Pos\Enums\PosSound;
 use Modules\Pos\Enums\PosSoundAction;
@@ -150,6 +151,29 @@ class SettingService implements SettingServiceInterface
                 'table_qr_allow_discount_code' => $settings['table_qr_allow_discount_code'] ?? false,
                 'table_qr_register_session_strategy' => $settings['table_qr_register_session_strategy'] ?? 'latest_opened',
                 'table_qr_cart_expires_minutes' => $settings['table_qr_cart_expires_minutes'] ?? 120,
+                'table_hub_wifi_ssid' => $settings['table_hub_wifi_ssid'] ?? null,
+                'table_hub_wifi_password' => $settings['table_hub_wifi_password'] ?? null,
+                'table_hub_wifi_portal_enabled' => $settings['table_hub_wifi_portal_enabled'] ?? false,
+                'table_hub_wifi_durations' => $settings['table_hub_wifi_durations'] ?? '30,60,120',
+                'table_hub_wifi_cooldown_hours' => $settings['table_hub_wifi_cooldown_hours'] ?? 12,
+                'table_hub_whatsapp_number' => $settings['table_hub_whatsapp_number'] ?? null,
+                'table_hub_review_url' => $settings['table_hub_review_url'] ?? null,
+                'table_hub_pay_after_ready' => $settings['table_hub_pay_after_ready'] ?? true,
+            ],
+            SettingSection::PaymentGateway => [
+                'eps_enabled' => (bool) ($settings['eps_enabled'] ?? false),
+                'eps_environment' => $settings['eps_environment'] ?? EpsConfiguration::SANDBOX,
+                ...collect(EpsConfiguration::ENVIRONMENTS)
+                    ->crossJoin(EpsConfiguration::FIELDS)
+                    ->mapWithKeys(function (array $pair) use ($settings) {
+                        $key = EpsConfiguration::key(...$pair);
+
+                        // Secrets are write-only: the panel learns that one exists, not its value.
+                        return in_array($pair[1], EpsConfiguration::SECRETS, true)
+                            ? [$key => null, "{$key}_saved" => filled($settings[$key] ?? null)]
+                            : [$key => $settings[$key] ?? null];
+                    })
+                    ->all(),
             ],
             SettingSection::Application => [
                 'app_name' => Setting::decodeStoredPayload(
@@ -335,6 +359,21 @@ class SettingService implements SettingServiceInterface
             app(PdfSettingsManagerInterface::class)->update($data);
 
             return;
+        }
+
+        if ($section === SettingSection::PaymentGateway) {
+            foreach (EpsConfiguration::ENVIRONMENTS as $environment) {
+                foreach (EpsConfiguration::SECRETS as $field) {
+                    $key = EpsConfiguration::key($environment, $field);
+
+                    // An empty box means "keep the saved secret".
+                    if (filled($data[$key] ?? null)) {
+                        $data['encryptable'][$key] = trim($data[$key]);
+                    }
+
+                    unset($data[$key]);
+                }
+            }
         }
 
         if ($section === SettingSection::Logo) {

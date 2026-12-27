@@ -8,6 +8,7 @@ use Illuminate\Validation\Validator;
 use Modules\Core\Http\Requests\Request;
 use Modules\Currency\Currency;
 use Modules\Currency\Enums\ExchangeService;
+use Modules\Payment\Services\Eps\EpsConfiguration;
 use Modules\Pdf\Enums\PdfDriver;
 use Modules\Pos\Enums\PosSound;
 use Modules\Pos\Enums\PosSoundAction;
@@ -47,6 +48,14 @@ class SaveSettingRequest extends Request
                 'start_of_week' => ['required', Rule::enum(Day::class)],
                 'end_of_week' => ['required', Rule::enum(Day::class)],
             ],
+            SettingSection::PaymentGateway => [
+                'eps_enabled' => 'required|boolean',
+                'eps_environment' => ['required', Rule::in(EpsConfiguration::ENVIRONMENTS)],
+                ...collect(EpsConfiguration::ENVIRONMENTS)
+                    ->crossJoin(EpsConfiguration::FIELDS)
+                    ->mapWithKeys(fn (array $pair) => [EpsConfiguration::key(...$pair) => 'nullable|string|max:255'])
+                    ->all(),
+            ],
             SettingSection::TableQrOrdering => [
                 'table_qr_ordering_enabled' => 'required|boolean',
                 'table_qr_auto_send_to_kitchen' => 'required|boolean',
@@ -55,6 +64,14 @@ class SaveSettingRequest extends Request
                 'table_qr_allow_discount_code' => 'required|boolean',
                 'table_qr_register_session_strategy' => ['required', Rule::in(['latest_opened', 'earliest_opened'])],
                 'table_qr_cart_expires_minutes' => 'required|integer|min:5|max:1440',
+                'table_hub_wifi_ssid' => 'nullable|string|max:32',
+                'table_hub_wifi_password' => 'nullable|string|min:8|max:63',
+                'table_hub_wifi_portal_enabled' => 'sometimes|boolean',
+                'table_hub_wifi_durations' => ['sometimes', 'required', 'string', 'max:60', 'regex:/^\s*([5-9]|[1-9][0-9]{1,2}|1[0-3][0-9]{2}|14[0-3][0-9]|1440)(\s*,\s*([5-9]|[1-9][0-9]{1,2}|1[0-3][0-9]{2}|14[0-3][0-9]|1440)){0,5}\s*$/'],
+                'table_hub_wifi_cooldown_hours' => 'sometimes|required|integer|min:0|max:168',
+                'table_hub_whatsapp_number' => ['nullable', 'string', 'regex:/^\+?[0-9][0-9 -]{9,18}$/'],
+                'table_hub_review_url' => 'nullable|url:https|max:500',
+                'table_hub_pay_after_ready' => 'sometimes|boolean',
             ],
             SettingSection::Application => [
                 ...$this->getTranslationRules(['app_name' => 'required|min:1|max:200']),
@@ -265,6 +282,19 @@ class SaveSettingRequest extends Request
     {
         return [
             function (Validator $validator): void {
+                if ($this->section === SettingSection::PaymentGateway && $this->boolean('eps_enabled')) {
+                    $environment = (string) $this->input('eps_environment');
+
+                    foreach (in_array($environment, EpsConfiguration::ENVIRONMENTS, true) ? EpsConfiguration::FIELDS : [] as $field) {
+                        $key = EpsConfiguration::key($environment, $field);
+                        $isSaved = in_array($field, EpsConfiguration::SECRETS, true) && filled(setting($key));
+
+                        if (blank($this->input($key)) && ! $isSaved) {
+                            $validator->errors()->add($key, __('setting::settings.eps_field_required'));
+                        }
+                    }
+                }
+
                 if (
                     $this->section === SettingSection::Passkeys
                     && $this->boolean('passkeys_enabled')

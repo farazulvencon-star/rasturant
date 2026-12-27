@@ -28,12 +28,23 @@ const form = useForm({
 const meta = ref({ branches: [], shapes: [], floors: [], zones: [] })
 
 const submit = async () => {
-  if (
-    !form.loading.value &&
-    (await form.submit(() =>
-      props.action === 'create' ? store(form.state) : update(props.item?.id, form.state),
-    ))
-  ) {
+  if (form.loading.value) {
+    return
+  }
+
+  if (props.action === 'create') {
+    const response: any = await form.submit(() => store(form.state), { withResponse: true })
+
+    if (response) {
+      // The new table already has its QR code, so show the card that belongs on it.
+      const id = response.data?.body?.id
+      await router.push(
+        (id && form.state.is_active
+          ? { name: 'admin.tables.qr_cards', query: { table: id } }
+          : { name: 'admin.tables.index' }) as unknown as RouteLocationRaw,
+      )
+    }
+  } else if (await form.submit(() => update(props.item?.id, form.state))) {
     await router.push({ name: 'admin.tables.index' } as unknown as RouteLocationRaw)
   }
 }

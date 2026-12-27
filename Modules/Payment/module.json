@@ -5,7 +5,8 @@
     "keywords": [],
     "priority": 207,
     "providers": [
-        "Modules\\Payment\\Providers\\DeferredPaymentServiceProvider"
+        "Modules\\Payment\\Providers\\DeferredPaymentServiceProvider",
+        "Modules\\Payment\\Providers\\PaymentServiceProvider"
     ],
     "files": []
 }
