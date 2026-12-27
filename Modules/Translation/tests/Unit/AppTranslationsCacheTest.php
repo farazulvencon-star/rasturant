@@ -43,6 +43,27 @@ class AppTranslationsCacheTest extends TestCase
         $this->assertNotSame($created, $service->getAppTranslationsVersion());
     }
 
+    public function test_production_version_changes_when_a_deployment_changes_texts(): void
+    {
+        app()->instance('env', 'production');
+        $files = new Filesystem;
+        $path = sys_get_temp_dir().'/translations-'.uniqid();
+        $files->ensureDirectoryExists("$path/en");
+        $files->put("$path/en/demo.php", "<?php return ['a' => 'One'];");
+        app()->instance('translation.loader', new FileLoader($files, [$path]));
+
+        try {
+            $initial = TranslationSourceVersion::get();
+            $this->assertSame($initial, TranslationSourceVersion::get());
+
+            $files->put("$path/en/demo.php", "<?php return ['a' => 'One', 'b' => 'Two'];");
+            clearstatcache();
+            $this->assertNotSame($initial, TranslationSourceVersion::get());
+        } finally {
+            $files->deleteDirectory($path);
+        }
+    }
+
     public function test_finished_bundles_are_reused_and_invalidated_by_model_changes(): void
     {
         $translation = Translation::query()->create([
