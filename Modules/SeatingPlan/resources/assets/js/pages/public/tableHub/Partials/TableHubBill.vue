@@ -7,6 +7,7 @@ defineProps<{
   block: string | null
   error: string | null
   paying: boolean
+  testMode?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -127,6 +128,19 @@ function submit() {
       >
         {{ error }}
       </p>
+      <p
+        v-if="testMode"
+        class="hub-bill__block"
+      >
+        {{ t('seatingplan::table_hub.pay_test_mode') }}
+      </p>
+      <img
+        :alt="t('seatingplan::table_hub.pay_methods_alt')"
+        class="hub-bill__eps"
+        height="80"
+        src="/images/pay-with-eps.png"
+        width="440"
+      />
       <p>{{ t('seatingplan::table_hub.pay_methods') }}</p>
     </form>
   </div>

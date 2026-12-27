@@ -43,6 +43,7 @@ class TableHubService implements TableHubServiceInterface
             'review_url' => setting('table_hub_review_url') ?: null,
             'bill' => $order ? $this->bill($order) : null,
             'payment_block' => $this->paymentBlock($table, $orders),
+            'payment_test_mode' => $this->onlinePaymentService->isTestMode(),
             'payment' => $payment ? $this->paymentPayload($payment) : null,
         ];
     }

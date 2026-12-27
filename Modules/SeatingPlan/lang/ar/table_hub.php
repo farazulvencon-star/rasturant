@@ -61,4 +61,6 @@ return [
     'wifi_not_joined' => 'اتصل بواي فاي المطعم أولًا، ثم تفتح هذه الصفحة تلقائيًا.',
     'minutes' => '{count} دقيقة',
     'hours' => '{count} ساعة | {count} ساعات',
+    'pay_test_mode' => 'وضع تجريبي: لا تُخصم أموال حقيقية.',
+    'pay_methods_alt' => 'ادفع عبر EPS: Visa وMastercard وAmerican Express وbKash وNagad وRocket وغيرها',
 ];

@@ -16,22 +16,42 @@ class EpsGateway
 
     private const LIVE_URL = 'https://pgapi.eps.com.bd/v1';
 
+    public function __construct(private readonly EpsConfiguration $configuration) {}
+
     /**
-     * Determine whether every merchant credential is present and the gateway is switched on.
+     * Determine whether the panel has a complete, enabled account.
      */
     public function isConfigured(): bool
     {
-        if (! config('payment.eps.enabled')) {
-            return false;
+        return $this->configuration->isReady();
+    }
+
+    /**
+     * Get the account new payments use.
+     */
+    public function environment(): string
+    {
+        return $this->configuration->environment();
+    }
+
+    /**
+     * Prove that the saved user name, password and hash key are accepted.
+     *
+     * @throws EpsException
+     */
+    public function testConnection(string $environment): void
+    {
+        $missing = $this->configuration->missing($environment);
+
+        if ($missing) {
+            throw new EpsException(__('setting::settings.eps_incomplete'));
         }
 
-        foreach (['merchant_id', 'store_id', 'username', 'password', 'hash_key'] as $key) {
-            if (blank(config("payment.eps.$key"))) {
-                return false;
-            }
+        try {
+            $this->token($environment);
+        } catch (ConnectionException) {
+            throw new EpsException('EPS is unreachable.');
         }
-
-        return true;
     }
 
     /**
@@ -42,15 +62,16 @@ class EpsGateway
      *
      * @throws EpsException
      */
-    public function initialize(array $data): array
+    public function initialize(string $environment, array $data): array
     {
         $customer = $data['customer'];
         $productName = 'Order '.$data['order_reference'];
 
-        $body = $this->send($data['merchant_transaction_id'], fn (PendingRequest $http) => $http->post('/EPSEngine/InitializeEPS', [
-            'merchantId' => config('payment.eps.merchant_id'),
-            'storeId' => config('payment.eps.store_id'),
-            'CustomerOrderId' => $data['order_reference'],
+        $body = $this->send($environment, $data['merchant_transaction_id'], fn (PendingRequest $http) => $http->post('/EPSEngine/InitializeEPS', [
+            'merchantId' => $this->configuration->get($environment, 'merchant_id'),
+            'storeId' => $this->configuration->get($environment, 'store_id'),
+            // EPS accepts each order number once, so every attempt needs its own.
+            'CustomerOrderId' => $data['order_reference'].'-'.substr($data['merchant_transaction_id'], -6),
             'merchantTransactionId' => $data['merchant_transaction_id'],
             'transactionTypeId' => 1,
             'financialEntityId' => 0,
@@ -103,9 +124,9 @@ class EpsGateway
      *
      * @throws EpsException
      */
-    public function verify(string $merchantTransactionId): array
+    public function verify(string $environment, string $merchantTransactionId): array
     {
-        $body = $this->send($merchantTransactionId, fn (PendingRequest $http) => $http->get(
+        $body = $this->send($environment, $merchantTransactionId, fn (PendingRequest $http) => $http->get(
             '/EPSEngine/CheckMerchantTransactionStatus',
             ['merchantTransactionId' => $merchantTransactionId],
         ));
@@ -127,10 +148,10 @@ class EpsGateway
      *
      * @throws EpsException
      */
-    private function send(string $signedValue, callable $request): array
+    private function send(string $environment, string $signedValue, callable $request): array
     {
         try {
-            $response = $request($this->http($signedValue)->withToken($this->token()));
+            $response = $request($this->http($environment, $signedValue)->withToken($this->token($environment)));
         } catch (ConnectionException) {
             throw new EpsException('EPS is unreachable.');
         }
@@ -143,12 +164,12 @@ class EpsGateway
      *
      * @throws ConnectionException|EpsException
      */
-    private function token(): string
+    private function token(string $environment): string
     {
-        $username = (string) config('payment.eps.username');
-        $token = $this->body($this->http($username)->post('/Auth/GetToken', [
+        $username = $this->configuration->get($environment, 'username');
+        $token = $this->body($this->http($environment, $username)->post('/Auth/GetToken', [
             'userName' => $username,
-            'password' => config('payment.eps.password'),
+            'password' => $this->configuration->get($environment, 'password'),
         ]))['token'] ?? null;
 
         if (! is_string($token) || $token === '') {
@@ -161,11 +182,11 @@ class EpsGateway
     /**
      * Build a client carrying the EPS request signature.
      */
-    private function http(string $signedValue): PendingRequest
+    private function http(string $environment, string $signedValue): PendingRequest
     {
-        $signature = base64_encode(hash_hmac('sha512', $signedValue, (string) config('payment.eps.hash_key'), true));
+        $signature = base64_encode(hash_hmac('sha512', $signedValue, $this->configuration->get($environment, 'hash_key'), true));
 
-        return Http::baseUrl(config('payment.eps.sandbox') ? self::SANDBOX_URL : self::LIVE_URL)
+        return Http::baseUrl($environment === EpsConfiguration::LIVE ? self::LIVE_URL : self::SANDBOX_URL)
             ->acceptJson()
             ->withHeaders(['x-hash' => $signature])
             ->connectTimeout(5)

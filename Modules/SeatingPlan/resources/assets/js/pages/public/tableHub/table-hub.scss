@@ -212,6 +212,11 @@
       gap: 8px;
     }
 
+    &__eps {
+      block-size: auto;
+      max-inline-size: 100%;
+    }
+
     &__error {
       color: var(--hub-error);
       font-weight: 600;

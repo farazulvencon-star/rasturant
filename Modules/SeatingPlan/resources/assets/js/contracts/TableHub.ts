@@ -31,6 +31,7 @@ export interface TableHub {
   review_url: string | null
   bill: TableHubBill | null
   payment_block: string | null
+  payment_test_mode: boolean
   payment: TableHubPayment | null
 }
 

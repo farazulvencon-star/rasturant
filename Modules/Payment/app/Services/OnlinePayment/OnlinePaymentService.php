@@ -18,6 +18,7 @@ use Modules\Payment\Enums\PaymentMethod;
 use Modules\Payment\Enums\PaymentMode;
 use Modules\Payment\Models\OnlinePayment;
 use Modules\Payment\Models\Payment;
+use Modules\Payment\Services\Eps\EpsConfiguration;
 use Modules\Payment\Services\Eps\EpsException;
 use Modules\Payment\Services\Eps\EpsGateway;
 use Modules\Pos\Enums\PosSessionStatus;
@@ -48,6 +49,12 @@ class OnlinePaymentService implements OnlinePaymentServiceInterface
     public function isAvailable(string $currency): bool
     {
         return $currency === self::CURRENCY && $this->gateway->isConfigured();
+    }
+
+    /** {@inheritDoc} */
+    public function isTestMode(): bool
+    {
+        return $this->gateway->environment() !== EpsConfiguration::LIVE;
     }
 
     /** {@inheritDoc} */
@@ -89,6 +96,7 @@ class OnlinePaymentService implements OnlinePaymentServiceInterface
 
         if (
             $open
+            && $open->environment === $this->gateway->environment()
             && filled($open->redirect_url)
             && $open->created_at->gt(now()->subMinutes(self::RESUME_MINUTES))
             && $amount->isEqualTo($open->amount)
@@ -97,13 +105,16 @@ class OnlinePaymentService implements OnlinePaymentServiceInterface
         }
 
         $branch = $order->branch;
-        $merchantTransactionId = 'QR'.now()->format('ymdHis').Str::upper(Str::random(10));
+        $environment = $this->gateway->environment();
+        // EPS requires digits only, at least ten of them.
+        $merchantTransactionId = now()->format('ymdHis').str_pad((string) random_int(0, 99_999_999), 8, '0', STR_PAD_LEFT);
 
         // Persist before calling out so a response lost in transit still leaves a checkable record.
         $onlinePayment = OnlinePayment::query()->create([
             'branch_id' => $order->branch_id,
             'order_id' => $order->id,
             'table_id' => $order->table_id,
+            'environment' => $environment,
             'merchant_transaction_id' => $merchantTransactionId,
             'amount' => (string) $amount,
             'currency' => $order->currency,
@@ -111,7 +122,7 @@ class OnlinePaymentService implements OnlinePaymentServiceInterface
         ]);
 
         try {
-            $checkout = $this->gateway->initialize([
+            $checkout = $this->gateway->initialize($environment, [
                 'merchant_transaction_id' => $merchantTransactionId,
                 'order_reference' => $order->reference_no,
                 'amount' => $amount->toFloat(),
@@ -183,7 +194,10 @@ class OnlinePaymentService implements OnlinePaymentServiceInterface
         $onlinePayment->update(['last_checked_at' => now()]);
 
         try {
-            $answer = $this->gateway->verify($onlinePayment->merchant_transaction_id);
+            $answer = $this->gateway->verify(
+                $onlinePayment->environment,
+                $onlinePayment->merchant_transaction_id,
+            );
         } catch (EpsException $exception) {
             Log::warning('Online payment verification failed.', [
                 'online_payment_id' => $onlinePayment->id,
@@ -433,10 +447,7 @@ class OnlinePaymentService implements OnlinePaymentServiceInterface
     /** {@inheritDoc} */
     public function syncStale(int $limit = 20, ?int $branchId = null): int
     {
-        if (! $this->gateway->isConfigured()) {
-            return 0;
-        }
-
+        // Runs even when the gateway is switched off: money already on its way must still arrive.
         $onlinePayments = $this->query()
             ->when($branchId, fn (Builder $query) => $query->where('branch_id', $branchId))
             ->where(fn (Builder $query) => $query

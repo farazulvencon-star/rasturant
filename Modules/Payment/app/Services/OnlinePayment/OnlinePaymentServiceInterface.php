@@ -15,6 +15,11 @@ interface OnlinePaymentServiceInterface
     public function isAvailable(string $currency): bool;
 
     /**
+     * Determine whether new payments use test money.
+     */
+    public function isTestMode(): bool;
+
+    /**
      * Start, or resume, the gateway checkout for the order's complete due amount.
      *
      * @param  array{name: string, phone: string}  $guest

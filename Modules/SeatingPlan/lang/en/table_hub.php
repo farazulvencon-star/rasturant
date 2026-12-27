@@ -61,4 +61,6 @@ return [
     'wifi_not_joined' => 'Join the restaurant’s Wi-Fi first. This page then opens by itself.',
     'minutes' => '{count} minutes',
     'hours' => '{count} hour | {count} hours',
+    'pay_test_mode' => 'Test mode: no real money is taken.',
+    'pay_methods_alt' => 'Pay with EPS: Visa, Mastercard, American Express, bKash, Nagad, Rocket and others',
 ];

@@ -8,6 +8,7 @@ use Illuminate\Validation\Validator;
 use Modules\Core\Http\Requests\Request;
 use Modules\Currency\Currency;
 use Modules\Currency\Enums\ExchangeService;
+use Modules\Payment\Services\Eps\EpsConfiguration;
 use Modules\Pdf\Enums\PdfDriver;
 use Modules\Pos\Enums\PosSound;
 use Modules\Pos\Enums\PosSoundAction;
@@ -46,6 +47,14 @@ class SaveSettingRequest extends Request
                 'default_time_format' => ['required', Rule::in(TimeFormats::keys())],
                 'start_of_week' => ['required', Rule::enum(Day::class)],
                 'end_of_week' => ['required', Rule::enum(Day::class)],
+            ],
+            SettingSection::PaymentGateway => [
+                'eps_enabled' => 'required|boolean',
+                'eps_environment' => ['required', Rule::in(EpsConfiguration::ENVIRONMENTS)],
+                ...collect(EpsConfiguration::ENVIRONMENTS)
+                    ->crossJoin(EpsConfiguration::FIELDS)
+                    ->mapWithKeys(fn (array $pair) => [EpsConfiguration::key(...$pair) => 'nullable|string|max:255'])
+                    ->all(),
             ],
             SettingSection::TableQrOrdering => [
                 'table_qr_ordering_enabled' => 'required|boolean',
@@ -273,6 +282,19 @@ class SaveSettingRequest extends Request
     {
         return [
             function (Validator $validator): void {
+                if ($this->section === SettingSection::PaymentGateway && $this->boolean('eps_enabled')) {
+                    $environment = (string) $this->input('eps_environment');
+
+                    foreach (in_array($environment, EpsConfiguration::ENVIRONMENTS, true) ? EpsConfiguration::FIELDS : [] as $field) {
+                        $key = EpsConfiguration::key($environment, $field);
+                        $isSaved = in_array($field, EpsConfiguration::SECRETS, true) && filled(setting($key));
+
+                        if (blank($this->input($key)) && ! $isSaved) {
+                            $validator->errors()->add($key, __('setting::settings.eps_field_required'));
+                        }
+                    }
+                }
+
                 if (
                     $this->section === SettingSection::Passkeys
                     && $this->boolean('passkeys_enabled')

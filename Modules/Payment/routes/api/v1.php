@@ -1,5 +1,6 @@
 <?php
 
+use Modules\Payment\Http\Controllers\Api\V1\EpsConnectionController;
 use Modules\Payment\Http\Controllers\Api\V1\OnlinePaymentController;
 use Modules\Payment\Http\Controllers\Api\V1\PaymentController;
 
@@ -22,3 +23,6 @@ Route::controller(OnlinePaymentController::class)
         Route::post('/{id}/claim-receipt', 'claimReceipt')->middleware('can:admin.pos.index')->whereNumber('id');
         Route::post('/{id}/acknowledge', 'acknowledge')->middleware('can:admin.orders.receive_payment')->whereNumber('id');
     });
+
+Route::post('payment-gateways/eps/test', EpsConnectionController::class)
+    ->middleware(['can:admin.settings.edit', 'throttle:10,1']);

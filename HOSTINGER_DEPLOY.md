@@ -37,26 +37,17 @@ php artisan route:cache
 ```bash
 composer install --no-dev --optimize-autoloader
 php artisan migrate --force      # নতুন online_payments টেবিল
-nano .env                        # নিচের EPS মানগুলো বসান (GitHub-এ কখনো নয়)
 php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache
 ```
 
-```env
-EPS_ENABLED=true
-EPS_SANDBOX=true                 # পরীক্ষা শেষে false
-EPS_MERCHANT_ID=
-EPS_STORE_ID=
-EPS_USERNAME=
-EPS_PASSWORD=
-EPS_HASH_KEY=
-```
-
 1. **Settings → Table QR Ordering**-এ ওয়াইফাই, WhatsApp নম্বর ও Google রিভিউ লিংক দিন। কোনো ঘর খালি রাখলে সেই বাটন দেখাবে না।
 2. hPanel → **Cron Jobs**-এ প্রতি মিনিটে `php artisan schedule:run` দিন (আগে না থাকলে)। কাস্টমার পেমেন্টের পর ব্রাউজার বন্ধ করলেও এতে বিল মিটবে।
 3. রসিদ সেই রেজিস্টার থেকে বের হবে যেখানে POS স্ক্রিন খোলা আছে এবং Qintrix প্রিন্টার সেট করা।
-4. Sandbox-এ সফল, বাতিল ও ব্যর্থ পেমেন্ট পরীক্ষা করে তারপর `EPS_SANDBOX=false` করুন, আর ছোট অঙ্কের একটি আসল পেমেন্ট দিয়ে মিলিয়ে নিন।
+4. **Settings → Payment gateway**-এ EPS-এর তথ্য দিয়ে Save করুন, তারপর **Test connection** চাপুন। Password ও Hash key এনক্রিপ্ট হয়ে জমা থাকে, পরে আর দেখানো হয় না। `.env`-এ EPS-এর কিছু লিখতে হয় না।
+5. আগে Sandbox-এ সফল, বাতিল ও ব্যর্থ পেমেন্ট পরীক্ষা করুন (রেস্টুরেন্ট বন্ধ থাকা অবস্থায়, কারণ টেস্ট পেমেন্টেও আসল বিল বন্ধ হয়)। তারপর Live করে ছোট অঙ্কের একটি আসল পেমেন্ট মিলিয়ে নিন।
+6. সার্ভারের `APP_KEY` বদলালে জমা রাখা Password ও Hash key আবার বসাতে হবে।
 
 ### টেবিল কার্ড প্রিন্ট
 

@@ -58,15 +58,6 @@ class TableHubPaymentTest extends TestCase
 
         $this->withoutMiddleware([CheckInstalled::class, PrepareInstaller::class]);
 
-        config()->set('payment.eps', [
-            'enabled' => true,
-            'sandbox' => true,
-            'merchant_id' => 'merchant',
-            'store_id' => 'store',
-            'username' => 'user',
-            'password' => 'secret',
-            'hash_key' => 'key',
-        ]);
         $this->fakeSettings();
         $this->fakeGateway();
     }
@@ -295,7 +286,7 @@ class TableHubPaymentTest extends TestCase
         [$table, $order] = $this->fixture();
 
         $this->pay($table, '12345')->assertUnprocessable();
-        config()->set('payment.eps.enabled', false);
+        $this->fakeSettings(['eps_enabled' => false]);
         $this->pay($table)->assertConflict()->assertJsonPath('errors.reason', 'online_payment_unavailable');
         $this->assertSame(OrderPaymentStatus::Unpaid, $order->fresh()->payment_status);
     }
@@ -324,6 +315,45 @@ class TableHubPaymentTest extends TestCase
         Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/InitializeEPS')
             && $request['totalAmount'] == 500
             && $request->header('x-hash')[0] === base64_encode(hash_hmac('sha512', $request['merchantTransactionId'], 'key', true)));
+    }
+
+    public function test_identifiers_follow_the_eps_guide_and_are_new_for_each_attempt(): void
+    {
+        [$table] = $this->fixture();
+        $first = $this->startPayment($table);
+        $this->gateway['status'] = 'Cancelled';
+        $this->get("/api/v1/online-payments/$first->merchant_transaction_id/return/cancel")->assertRedirect();
+        $second = $this->startPayment($table);
+
+        $this->assertMatchesRegularExpression('/^\d{10,}$/', $first->merchant_transaction_id);
+        $this->assertNotSame($first->merchant_transaction_id, $second->merchant_transaction_id);
+
+        $orderIds = Http::recorded(fn (Request $request) => str_ends_with($request->url(), '/InitializeEPS'))
+            ->map(fn (array $pair) => $pair[0]['CustomerOrderId']);
+        $this->assertCount(2, $orderIds->unique());
+    }
+
+    public function test_payment_is_verified_with_the_account_that_started_it(): void
+    {
+        [$table, $order] = $this->fixture();
+        $payment = $this->startPayment($table);
+        $this->fakeSettings(['eps_environment' => 'sandbox', 'eps_enabled' => false]);
+
+        $this->travel(2)->minutes();
+        $this->artisan('payments:sync-online')->assertSuccessful();
+
+        $this->assertSame(OrderPaymentStatus::Paid, $order->fresh()->payment_status);
+        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'sandboxpgapi'));
+    }
+
+    public function test_unfinished_or_sandbox_account_is_never_treated_as_live(): void
+    {
+        [$table] = $this->fixture();
+        $this->getJson($this->hubUrl($table))->assertJsonPath('body.payment_test_mode', false);
+
+        $this->fakeSettings(['eps_environment' => 'sandbox']);
+        $this->pay($table)->assertConflict()->assertJsonPath('errors.reason', 'online_payment_unavailable');
+        $this->getJson($this->hubUrl($table))->assertJsonPath('body.payment_test_mode', true);
     }
 
     private function hubUrl(Table $table): string
@@ -440,6 +470,13 @@ class TableHubPaymentTest extends TestCase
                     'default_locale' => 'en',
                     'default_time_format' => 'h:i A',
                     'supported_locales' => ['en', 'ar'],
+                    'eps_enabled' => true,
+                    'eps_environment' => 'live',
+                    'eps_live_merchant_id' => 'merchant',
+                    'eps_live_store_id' => 'store',
+                    'eps_live_username' => 'user',
+                    'eps_live_password' => 'secret',
+                    'eps_live_hash_key' => 'key',
                     'table_hub_wifi_ssid' => 'Cafe;5G',
                     'table_hub_wifi_password' => 'pass:word1',
                     'table_hub_whatsapp_number' => '01712-345678',

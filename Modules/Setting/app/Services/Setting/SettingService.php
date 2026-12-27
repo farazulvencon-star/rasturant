@@ -7,6 +7,7 @@ use Modules\Core\Support\ModuleFeature;
 use Modules\Currency\Currency;
 use Modules\Currency\Enums\ExchangeService;
 use Modules\Media\Models\Media;
+use Modules\Payment\Services\Eps\EpsConfiguration;
 use Modules\Pdf\Services\Settings\PdfSettingsManagerInterface;
 use Modules\Pos\Enums\PosSound;
 use Modules\Pos\Enums\PosSoundAction;
@@ -158,6 +159,21 @@ class SettingService implements SettingServiceInterface
                 'table_hub_whatsapp_number' => $settings['table_hub_whatsapp_number'] ?? null,
                 'table_hub_review_url' => $settings['table_hub_review_url'] ?? null,
                 'table_hub_pay_after_ready' => $settings['table_hub_pay_after_ready'] ?? true,
+            ],
+            SettingSection::PaymentGateway => [
+                'eps_enabled' => (bool) ($settings['eps_enabled'] ?? false),
+                'eps_environment' => $settings['eps_environment'] ?? EpsConfiguration::SANDBOX,
+                ...collect(EpsConfiguration::ENVIRONMENTS)
+                    ->crossJoin(EpsConfiguration::FIELDS)
+                    ->mapWithKeys(function (array $pair) use ($settings) {
+                        $key = EpsConfiguration::key(...$pair);
+
+                        // Secrets are write-only: the panel learns that one exists, not its value.
+                        return in_array($pair[1], EpsConfiguration::SECRETS, true)
+                            ? [$key => null, "{$key}_saved" => filled($settings[$key] ?? null)]
+                            : [$key => $settings[$key] ?? null];
+                    })
+                    ->all(),
             ],
             SettingSection::Application => [
                 'app_name' => Setting::decodeStoredPayload(
@@ -343,6 +359,21 @@ class SettingService implements SettingServiceInterface
             app(PdfSettingsManagerInterface::class)->update($data);
 
             return;
+        }
+
+        if ($section === SettingSection::PaymentGateway) {
+            foreach (EpsConfiguration::ENVIRONMENTS as $environment) {
+                foreach (EpsConfiguration::SECRETS as $field) {
+                    $key = EpsConfiguration::key($environment, $field);
+
+                    // An empty box means "keep the saved secret".
+                    if (filled($data[$key] ?? null)) {
+                        $data['encryptable'][$key] = trim($data[$key]);
+                    }
+
+                    unset($data[$key]);
+                }
+            }
         }
 
         if ($section === SettingSection::Logo) {

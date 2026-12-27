@@ -334,6 +334,7 @@ async function pay(phone: string) {
               :block="hub.payment?.status === 'pending' ? 'payment_in_progress' : hub.payment_block"
               :error="payError"
               :paying="paying"
+              :test-mode="hub.payment_test_mode"
               @pay="pay"
             />
             <p v-else>

@@ -16,6 +16,7 @@ use Modules\Support\Eloquent\Model;
  * @property int $order_id
  * @property int|null $table_id
  * @property int|null $payment_id
+ * @property string $environment
  * @property string $merchant_transaction_id
  * @property string|null $gateway_transaction_id
  * @property string|null $financial_entity
@@ -45,6 +46,7 @@ class OnlinePayment extends Model
         'table_id',
         'payment_id',
         'provider',
+        'environment',
         'merchant_transaction_id',
         'gateway_transaction_id',
         'financial_entity',
