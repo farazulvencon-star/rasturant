@@ -33,3 +33,8 @@ export interface TableHub {
   payment_block: string | null
   payment: TableHubPayment | null
 }
+
+export interface TableQrCards {
+  wifi: TableHub['wifi']
+  tables: { id: number; name: string; branch: string | null; link: string }[]
+}

@@ -27,6 +27,14 @@ class TableHubController extends Controller
     }
 
     /**
+     * Get the printable QR cards for staff.
+     */
+    public function cards(): JsonResponse
+    {
+        return ApiResponse::success($this->service->cards());
+    }
+
+    /**
      * Start an online payment for the table's bill.
      */
     public function pay(PayTableBillRequest $request, string $uuid): JsonResponse

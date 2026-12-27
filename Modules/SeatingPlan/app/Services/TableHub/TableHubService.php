@@ -48,6 +48,27 @@ class TableHubService implements TableHubServiceInterface
     }
 
     /** {@inheritDoc} */
+    public function cards(): array
+    {
+        return [
+            'wifi' => $this->wifi(),
+            'tables' => Table::query()
+                ->with('branch:id,name')
+                ->whereNotNull('table_qr_token')
+                ->orderBy('branch_id')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (Table $table) => [
+                    'id' => $table->id,
+                    'name' => $table->name,
+                    'branch' => $table->branch?->name,
+                    'link' => "/table-order/$table->uuid?token=$table->table_qr_token",
+                ])
+                ->all(),
+        ];
+    }
+
+    /** {@inheritDoc} */
     public function pay(string $uuid, ?string $token, array $guest, ?string $ip): array
     {
         [$table] = $this->resolve($uuid, $token);

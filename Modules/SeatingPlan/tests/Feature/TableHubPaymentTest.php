@@ -2,6 +2,7 @@
 
 namespace Modules\SeatingPlan\tests\Feature;
 
+use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -83,6 +84,31 @@ class TableHubPaymentTest extends TestCase
             ->assertJson(fn ($json) => $json
                 ->where('body.whatsapp_url', fn ($url) => str_starts_with($url, 'https://wa.me/8801712345678?text='))
                 ->etc());
+    }
+
+    public function test_every_table_gets_its_own_printable_code(): void
+    {
+        [$first] = $this->fixture();
+        $second = $first->replicate(['uuid', 'table_qr_token', 'table_qr_token_regenerated_at']);
+        $second->save();
+
+        $this->getJson('/api/v1/tables/qr-cards')->assertUnauthorized();
+
+        $this->withoutMiddleware(Authorize::class);
+        $this->actingAs(User::factory()->create(['branch_id' => $first->branch_id]));
+        $response = $this->getJson('/api/v1/tables/qr-cards')->assertOk()->assertJsonCount(2, 'body.tables');
+        $links = array_column($response->json('body.tables'), 'link');
+
+        $this->assertCount(2, array_unique($links));
+
+        foreach ([$first, $second] as $table) {
+            $table->refresh();
+            $this->assertContains("/table-order/$table->uuid?token=$table->table_qr_token", $links);
+            $this->getJson($this->hubUrl($table))->assertOk()->assertJsonPath('body.table.uuid', $table->uuid);
+        }
+
+        // One table's code must not open another table.
+        $this->getJson("/api/v1/table-hub/$first->uuid?token=$second->table_qr_token")->assertNotFound();
     }
 
     public function test_invalid_token_reveals_nothing(): void

@@ -16,6 +16,13 @@ interface TableHubServiceInterface
     public function hub(string $uuid, ?string $token, ?string $merchantTransactionId = null): array;
 
     /**
+     * Get the printable QR card of every active table the signed-in user can access.
+     *
+     * @return array{wifi: array{ssid: string, password: string|null, qr: string}|null, tables: list<array{id: int, name: string, branch: string|null, link: string}>}
+     */
+    public function cards(): array;
+
+    /**
      * Start an online payment for the table's active bill.
      *
      * @param  array{name?: string|null, phone: string}  $guest

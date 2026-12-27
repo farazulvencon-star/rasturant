@@ -168,4 +168,19 @@ return [
         'view_order' => 'View order',
         'your_order' => 'Your order',
     ],
+
+    'qr_cards' => [
+        'title' => 'Print table cards',
+        'description' => 'Every table has its own QR code. Print, cut and place each card on the matching table.',
+        'print_all' => 'Print all cards',
+        'print_one' => 'Print this card',
+        'wifi_missing' => 'Add the Wi-Fi name and password in Settings → Table QR Ordering to include the Wi-Fi code.',
+        'empty' => 'There are no active tables to print.',
+        'wifi' => 'Wi-Fi',
+        'wifi_hint' => 'Scan with your camera, then tap Join',
+        'wifi_hint_local' => 'ক্যামেরায় স্ক্যান করে Join চাপুন',
+        'table_page' => 'Bill & payment',
+        'table_page_hint' => 'Scan to see your bill and pay',
+        'table_page_hint_local' => 'স্ক্যান করে বিল দেখুন ও পেমেন্ট করুন',
+    ],
 ];

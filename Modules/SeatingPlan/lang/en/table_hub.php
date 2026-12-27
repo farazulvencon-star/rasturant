@@ -8,7 +8,7 @@ return [
     'wifi_network' => 'Network',
     'wifi_password' => 'Password',
     'wifi_open' => 'No password needed',
-    'wifi_steps' => 'Copy the password, open Wi-Fi settings and choose this network. A friend can also scan this code with their camera to join.',
+    'wifi_steps' => 'Fastest way: point your camera at the Wi-Fi code on your table card and tap Join. Or open Wi-Fi settings, choose this network and paste the password.',
     'copy_password' => 'Copy password',
     'copied' => 'Password copied',
     'copy_failed' => 'Unable to copy. Please type the password.',

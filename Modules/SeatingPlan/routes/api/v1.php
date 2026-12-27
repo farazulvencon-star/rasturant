@@ -37,6 +37,8 @@ Route::controller(ZoneController::class)
         Route::get('/form/meta', 'getFormMeta')->middleware('permission:admin.zones.edit|admin.zones.create');
     });
 
+Route::get('tables/qr-cards', [TableHubController::class, 'cards'])->middleware('can:admin.tables.index');
+
 Route::controller(TableController::class)
     ->prefix('tables')
     ->group(function () {

@@ -112,6 +112,11 @@ function handleVisibility() {
 
 function toggle(panel: 'wifi' | 'bill') {
   openPanel.value = openPanel.value === panel ? null : panel
+
+  // Browsers cannot join a network, so the same tap at least puts the password on the clipboard.
+  if (openPanel.value === 'wifi' && hub.value?.wifi?.password) {
+    void copyPassword()
+  }
 }
 
 async function copyPassword() {

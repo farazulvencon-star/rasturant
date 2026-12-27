@@ -9,6 +9,7 @@ import TableQrCode from './Partials/TableQrCode.vue'
 
 const { t } = useI18n()
 const { user, can } = useAuth()
+const router = useRouter()
 const importOpen = ref(false)
 const table = ref<{ refresh: () => void } | null>(null)
 
@@ -74,6 +75,16 @@ const cellComponents: Record<string, unknown> = {
 
 const headerActions: TableAction[] = [
   { key: 'create' },
+  {
+    key: 'qr_cards',
+    label: t('seatingplan::tables.qr_cards.title'),
+    icon: 'tabler-qrcode',
+    color: 'primary',
+    permission: 'admin.tables.index',
+    onClick: () => {
+      void router.push({ name: 'admin.tables.qr_cards' })
+    },
+  },
   {
     key: 'import',
     label: t('import::imports.title'),
