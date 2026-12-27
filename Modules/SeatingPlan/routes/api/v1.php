@@ -6,6 +6,7 @@ use Modules\SeatingPlan\Http\Controllers\Api\V1\TableHubController;
 use Modules\SeatingPlan\Http\Controllers\Api\V1\TableMergeController;
 use Modules\SeatingPlan\Http\Controllers\Api\V1\TableQrOrderController;
 use Modules\SeatingPlan\Http\Controllers\Api\V1\TableViewerController;
+use Modules\SeatingPlan\Http\Controllers\Api\V1\WifiPortalController;
 use Modules\SeatingPlan\Http\Controllers\Api\V1\ZoneController;
 
 Route::controller(FloorController::class)
@@ -53,15 +54,29 @@ Route::controller(TableController::class)
     });
 
 Route::controller(TableQrOrderController::class)
-    ->prefix('table-orders/{uuid}')->whereUuid('uuid')->withoutMiddleware('auth')->group(function () {
+    ->prefix('table-orders/{uuid}')->whereUuid('uuid')->withoutMiddleware(['auth', 'throttle:api'])->group(function () {
         Route::get('context', 'context')->middleware('throttle:table_qr_context');
         Route::get('tracking', 'tracking')->middleware('throttle:table_qr_context');
         Route::post('quote', 'quote')->middleware('throttle:table_qr_quote');
         Route::post('submit', 'submit')->middleware('throttle:table_qr_submit');
     });
 
+// Guests on the restaurant's Wi-Fi share one public address, so these routes use their own limits.
+Route::controller(WifiPortalController::class)
+    ->prefix('wifi-portal')
+    ->group(function () {
+        Route::withoutMiddleware(['auth', 'throttle:api'])->group(function () {
+            Route::get('/', 'show')->middleware('throttle:wifi_portal');
+            Route::post('/', 'store')->middleware('throttle:wifi_portal');
+            Route::get('router', 'pull')->middleware('throttle:wifi_router');
+            Route::post('router', 'acknowledge')->middleware('throttle:wifi_router');
+            Route::get('router/login.html', 'loginPage')->middleware('throttle:wifi_router');
+        });
+        Route::get('setup', 'setup')->middleware('can:admin.settings.edit');
+    });
+
 Route::controller(TableHubController::class)
-    ->prefix('table-hub/{uuid}')->whereUuid('uuid')->withoutMiddleware('auth')->group(function () {
+    ->prefix('table-hub/{uuid}')->whereUuid('uuid')->withoutMiddleware(['auth', 'throttle:api'])->group(function () {
         Route::get('/', 'show')->middleware('throttle:table_qr_context');
         Route::post('pay', 'pay')->middleware('throttle:table_qr_submit');
     });

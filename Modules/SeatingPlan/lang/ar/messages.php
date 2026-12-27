@@ -16,6 +16,9 @@ return [
     'table_qr_no_open_session_customer' => 'الطلب غير متاح مؤقتاً. يرجى طلب المساعدة من الموظف.',
     'table_qr_note_prefix' => 'ملاحظة عميل QR:',
     'table_qr_customer_errors' => [
+        'wifi_unavailable' => 'واي فاي الضيوف غير متاح الآن. يرجى سؤال أحد الموظفين.',
+        'wifi_time_invalid' => 'اختر أحد الأوقات المتاحة.',
+        'wifi_time_used' => 'انتهى وقت الواي فاي الخاص بك.',
         'no_active_bill' => 'لا توجد فاتورة مفتوحة لهذه الطاولة.',
         'payment_needs_staff' => 'يرجى طلب المساعدة من أحد الموظفين بشأن هذه الفاتورة.',
         'online_payment_unavailable' => 'الدفع الإلكتروني غير متاح الآن. يرجى الدفع عند الصندوق.',

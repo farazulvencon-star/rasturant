@@ -158,6 +158,18 @@
     p {
       font-size: 14px;
     }
+
+    ol {
+      padding-inline-start: 20px;
+      margin: 0;
+      inline-size: 100%;
+    }
+
+    &__choices {
+      display: grid;
+      gap: 10px;
+      inline-size: 100%;
+    }
   }
 
   .hub-bill {

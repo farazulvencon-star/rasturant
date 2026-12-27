@@ -77,7 +77,8 @@ class TableHubPaymentTest extends TestCase
 
         $this->getJson($this->hubUrl($table))
             ->assertOk()
-            ->assertJsonPath('body.wifi.qr', 'WIFI:T:WPA;S:Cafe\;5G;P:pass\:word1;;')
+            ->assertJsonPath('body.wifi.ssid', 'Cafe;5G')
+            ->assertJsonPath('body.wifi.timed', false)
             ->assertJsonPath('body.review_url', 'https://g.page/r/test/review')
             ->assertJsonPath('body.bill.due.amount', 500)
             ->assertJsonPath('body.payment_block', null)
@@ -91,6 +92,8 @@ class TableHubPaymentTest extends TestCase
         [$first] = $this->fixture();
         $second = $first->replicate(['uuid', 'table_qr_token', 'table_qr_token_regenerated_at']);
         $second->save();
+        // A row written without the application still gets its own code.
+        DB::table('tables')->where('id', $second->id)->update(['table_qr_token' => null]);
 
         $this->getJson('/api/v1/tables/qr-cards')->assertUnauthorized();
 

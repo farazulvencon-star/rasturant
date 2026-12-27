@@ -31,7 +31,7 @@ class TableHubController extends Controller
      */
     public function cards(): JsonResponse
     {
-        return ApiResponse::success($this->service->cards());
+        return ApiResponse::success(['tables' => $this->service->cards()]);
     }
 
     /**

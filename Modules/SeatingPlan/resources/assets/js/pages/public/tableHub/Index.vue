@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type { AxiosError } from 'axios'
-import QRCodeVue3 from 'qrcode-vue3'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/modules/core/stores/appStore.ts'
 import { getTableHub, payTableBill } from '@/modules/seatingPlan/api/table_hub.api.ts'
@@ -231,7 +230,13 @@ async function pay(phone: string) {
             <span class="hub-action__icon"><VIcon icon="tabler-wifi" /></span>
             <span class="hub-action__text">
               <strong>{{ t('seatingplan::table_hub.wifi') }}</strong>
-              <span>{{ t('seatingplan::table_hub.wifi_hint') }}</span>
+              <span>{{
+                t(
+                  hub.wifi.timed
+                    ? 'seatingplan::table_hub.wifi_timed_hint'
+                    : 'seatingplan::table_hub.wifi_hint',
+                )
+              }}</span>
             </span>
             <VIcon :icon="openPanel === 'wifi' ? 'tabler-chevron-up' : 'tabler-chevron-down'" />
           </button>
@@ -241,6 +246,24 @@ async function pay(phone: string) {
             id="hub-wifi"
             class="hub-panel hub-wifi"
           >
+            <template v-if="hub.wifi.timed">
+              <ol>
+                <li>
+                  {{ t('seatingplan::table_hub.wifi_timed_step_1', { ssid: hub.wifi.ssid }) }}
+                </li>
+                <li>{{ t('seatingplan::table_hub.wifi_timed_step_2') }}</li>
+              </ol>
+              <VBtn
+                block
+                color="primary"
+                :href="hub.wifi.login_url || undefined"
+                size="large"
+                variant="flat"
+              >
+                {{ t('seatingplan::table_hub.wifi_timed_open') }}
+              </VBtn>
+            </template>
+            <template v-else>
             <dl>
               <div>
                 <dt>{{ t('seatingplan::table_hub.wifi_network') }}</dt>
@@ -274,13 +297,7 @@ async function pay(phone: string) {
             </p>
 
             <p>{{ t('seatingplan::table_hub.wifi_steps') }}</p>
-            <QRCodeVue3
-              :corners-square-options="{ type: 'square', color: '#000000' }"
-              :dots-options="{ type: 'square', color: '#000000' }"
-              :height="180"
-              :value="hub.wifi.qr"
-              :width="180"
-            />
+            </template>
           </div>
         </section>
 

@@ -38,33 +38,34 @@
   font-size: 14px;
 }
 
-.qr-card__codes {
-  display: flex;
-  justify-content: center;
-  margin-top: 12px;
-  gap: 14px;
-}
-
-.qr-card__codes section {
-  flex: 1 1 0;
-  max-width: 50%;
-}
-
-.qr-card__codes h3 {
-  font-size: 15px;
+.qr-card__scan {
+  margin-top: 10px !important;
+  font-size: 17px;
   font-weight: 700;
 }
 
-.qr-card__codes img {
+.qr-card__scan span {
   display: block;
-  width: 100%;
-  max-width: 38mm;
-  margin: 6px auto;
+  font-size: 13px;
+  font-weight: 400;
 }
 
-.qr-card__codes p {
-  font-size: 12px;
-  line-height: 1.4;
+.qr-card img:not(.qr-card__logo) {
+  display: block;
+  width: 100%;
+  max-width: 56mm;
+  margin: 8px auto;
+}
+
+.qr-card__options {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  list-style: none;
 }
 
 @media print {

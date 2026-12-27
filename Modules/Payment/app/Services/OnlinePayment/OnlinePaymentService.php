@@ -53,7 +53,7 @@ class OnlinePaymentService implements OnlinePaymentServiceInterface
     /** {@inheritDoc} */
     public function start(Order $order, array $guest, ?string $ip): OnlinePayment
     {
-        return Cache::lock("online_payment_start:$order->id", 60)->block(
+        return Cache::store(config('cache.shared'))->lock("online_payment_start:$order->id", 60)->block(
             10,
             fn () => $this->startLocked($order, $guest, $ip),
         );
@@ -143,7 +143,7 @@ class OnlinePaymentService implements OnlinePaymentServiceInterface
     /** {@inheritDoc} */
     public function sync(OnlinePayment $onlinePayment, bool $finalizeFailure = false): OnlinePayment
     {
-        $lock = Cache::lock("online_payment_sync:$onlinePayment->id", 90);
+        $lock = Cache::store(config('cache.shared'))->lock("online_payment_sync:$onlinePayment->id", 90);
 
         // Another request is already checking this checkout; report the state it has reached.
         if (! $lock->get()) {

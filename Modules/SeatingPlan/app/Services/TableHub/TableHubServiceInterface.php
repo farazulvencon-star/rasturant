@@ -18,7 +18,7 @@ interface TableHubServiceInterface
     /**
      * Get the printable QR card of every active table the signed-in user can access.
      *
-     * @return array{wifi: array{ssid: string, password: string|null, qr: string}|null, tables: list<array{id: int, name: string, branch: string|null, link: string}>}
+     * @return list<array{id: int, name: string, branch: string|null, link: string}>
      */
     public function cards(): array;
 

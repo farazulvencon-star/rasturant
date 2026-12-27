@@ -116,6 +116,15 @@ class RouteServiceProvider extends ServiceProvider
             ]));
         });
 
+        RateLimiter::for('wifi_portal', function (Request $request) {
+            return [
+                Limit::perMinute(60)->by('wifi|'.$request->ip().'|'.$request->input('mac')),
+                Limit::perMinute(1200)->by('wifi|'.$request->ip()),
+            ];
+        });
+
+        RateLimiter::for('wifi_router', fn (Request $request) => Limit::perMinute(60)->by('wifi_router|'.$request->ip()));
+
         RateLimiter::for('table_qr_quote', function (Request $request) {
             return Limit::perMinute(30)->by(implode('|', [
                 $request->ip(),

@@ -50,22 +50,25 @@ class TableHubService implements TableHubServiceInterface
     /** {@inheritDoc} */
     public function cards(): array
     {
-        return [
-            'wifi' => $this->wifi(),
-            'tables' => Table::query()
-                ->with('branch:id,name')
-                ->whereNotNull('table_qr_token')
-                ->orderBy('branch_id')
-                ->orderBy('id')
-                ->get()
-                ->map(fn (Table $table) => [
+        return Table::query()
+            ->with('branch:id,name')
+            ->orderBy('branch_id')
+            ->orderBy('id')
+            ->get()
+            ->map(function (Table $table) {
+                // New tables receive a code when created; this covers rows written outside the application.
+                if (blank($table->table_qr_token)) {
+                    $table->regenerateQrToken();
+                }
+
+                return [
                     'id' => $table->id,
                     'name' => $table->name,
                     'branch' => $table->branch?->name,
                     'link' => "/table-order/$table->uuid?token=$table->table_qr_token",
-                ])
-                ->all(),
-        ];
+                ];
+            })
+            ->all();
     }
 
     /** {@inheritDoc} */
@@ -275,9 +278,9 @@ class TableHubService implements TableHubServiceInterface
     }
 
     /**
-     * Get the guest network and the standard payload phones understand when scanning it.
+     * Get the guest network. A timed network is open and asks for the time on its own page.
      *
-     * @return array{ssid: string, password: string|null, qr: string}|null
+     * @return array{ssid: string, password: string|null, timed: bool, login_url: string|null}|null
      */
     private function wifi(): ?array
     {
@@ -287,14 +290,13 @@ class TableHubService implements TableHubServiceInterface
             return null;
         }
 
-        $password = (string) setting('table_hub_wifi_password');
-        $escape = fn (string $value) => preg_replace('/([\\\\;,:"])/', '\\\\$1', $value);
+        $isTimed = (bool) setting('table_hub_wifi_portal_enabled', false);
 
         return [
             'ssid' => $ssid,
-            'password' => $password ?: null,
-            'qr' => 'WIFI:T:'.($password === '' ? 'nopass' : 'WPA').';S:'.$escape($ssid).';'
-                .($password === '' ? '' : 'P:'.$escape($password).';').';',
+            'password' => $isTimed ? null : (setting('table_hub_wifi_password') ?: null),
+            'timed' => $isTimed,
+            'login_url' => $isTimed ? config('seatingplan.wifi.login_url') : null,
         ];
     }
 

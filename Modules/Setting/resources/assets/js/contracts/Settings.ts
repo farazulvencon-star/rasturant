@@ -149,6 +149,9 @@ export interface TableQrOrderingSettings {
   table_qr_cart_expires_minutes: number
   table_hub_wifi_ssid: string | null
   table_hub_wifi_password: string | null
+  table_hub_wifi_portal_enabled: boolean
+  table_hub_wifi_durations: string
+  table_hub_wifi_cooldown_hours: number
   table_hub_whatsapp_number: string | null
   table_hub_review_url: string | null
   table_hub_pay_after_ready: boolean

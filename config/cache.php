@@ -16,6 +16,14 @@ return [
     'default' => env('CACHE_STORE', 'database'),
 
     /*
+     * Store for locks and signals that different requests must share.
+     *
+     * The application replaces the default store with a per-request array when CACHE_ENABLED
+     * is false, which would silently turn every lock into a no-op.
+     */
+    'shared' => env('CACHE_SHARED_STORE', env('CACHE_STORE') === 'array' ? 'array' : 'file'),
+
+    /*
      * Application cache
      * Set this to true to use the cache decorators, this will greatly improve
      * the application speed and performance

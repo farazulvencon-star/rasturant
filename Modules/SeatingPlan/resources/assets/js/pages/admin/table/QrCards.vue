@@ -13,6 +13,10 @@ const toast = useToast()
 const appStore = useAppStore()
 const cards = ref<TableQrCards | null>(null)
 const loading = ref(true)
+const route = useRoute()
+const newTable = computed(
+  () => cards.value?.tables.find((table) => String(table.id) === route.query.table) || null,
+)
 const cardsElement = ref<HTMLElement | null>(null)
 
 onMounted(async () => {
@@ -90,12 +94,18 @@ async function print(tableId?: number) {
       />
 
       <VAlert
-        v-if="cards && !cards.wifi"
+        v-if="newTable"
         class="mb-4"
-        color="warning"
+        color="success"
         variant="outlined"
       >
-        {{ t('seatingplan::tables.qr_cards.wifi_missing') }}
+        {{ t('seatingplan::tables.qr_cards.ready', { table: newTable.name }) }}
+        <RouterLink
+          class="ms-2"
+          :to="{ name: 'admin.tables.qr_cards' }"
+        >
+          {{ t('seatingplan::tables.qr_cards.show_all') }}
+        </RouterLink>
       </VAlert>
 
       <p v-if="cards && !cards.tables.length">{{ t('seatingplan::tables.qr_cards.empty') }}</p>
@@ -106,7 +116,7 @@ async function print(tableId?: number) {
         class="qr-cards"
       >
         <article
-          v-for="table in cards.tables"
+          v-for="table in newTable ? [newTable] : cards.tables"
           :key="table.id"
           class="qr-card"
           :data-table-id="table.id"
@@ -120,34 +130,26 @@ async function print(tableId?: number) {
           <h2 class="qr-card__name">{{ table.name }}</h2>
           <p class="qr-card__branch">{{ table.branch }}</p>
 
-          <div class="qr-card__codes">
-            <section v-if="cards.wifi">
-              <h3>{{ t('seatingplan::tables.qr_cards.wifi') }}</h3>
-              <QRCodeVue3
-                :corners-square-options="{ type: 'square', color: '#000000' }"
-                :dots-options="{ type: 'square', color: '#000000' }"
-                :height="400"
-                :qr-options="{ typeNumber: 0, mode: 'Byte', errorCorrectionLevel: 'M' }"
-                :value="cards.wifi.qr"
-                :width="400"
-              />
-              <p>{{ t('seatingplan::tables.qr_cards.wifi_hint_local') }}</p>
-              <p>{{ t('seatingplan::tables.qr_cards.wifi_hint') }}</p>
-            </section>
-            <section>
-              <h3>{{ t('seatingplan::tables.qr_cards.table_page') }}</h3>
-              <QRCodeVue3
-                :corners-square-options="{ type: 'square', color: '#000000' }"
-                :dots-options="{ type: 'square', color: '#000000' }"
-                :height="400"
-                :qr-options="{ typeNumber: 0, mode: 'Byte', errorCorrectionLevel: 'M' }"
-                :value="absoluteLink(table.link)"
-                :width="400"
-              />
-              <p>{{ t('seatingplan::tables.qr_cards.table_page_hint_local') }}</p>
-              <p>{{ t('seatingplan::tables.qr_cards.table_page_hint') }}</p>
-            </section>
-          </div>
+          <h3 class="qr-card__scan">
+            {{ t('seatingplan::tables.qr_cards.scan_local') }}
+            <span>{{ t('seatingplan::tables.qr_cards.scan') }}</span>
+          </h3>
+          <QRCodeVue3
+            :corners-square-options="{ type: 'square', color: '#000000' }"
+            :dots-options="{ type: 'square', color: '#000000' }"
+            :height="600"
+            :qr-options="{ typeNumber: 0, mode: 'Byte', errorCorrectionLevel: 'M' }"
+            :value="absoluteLink(table.link)"
+            :width="600"
+          />
+          <ul class="qr-card__options">
+            <li
+              v-for="option in ['wifi', 'bill', 'whatsapp', 'review']"
+              :key="option"
+            >
+              {{ t(`seatingplan::tables.qr_cards.${option}`) }}
+            </li>
+          </ul>
 
           <VBtn
             class="qr-card__print mt-3"

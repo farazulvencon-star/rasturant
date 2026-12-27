@@ -18,6 +18,8 @@ use Modules\SeatingPlan\Services\TableQrOrder\TableQrOrderService;
 use Modules\SeatingPlan\Services\TableQrOrder\TableQrOrderServiceInterface;
 use Modules\SeatingPlan\Services\TableViewer\TableViewerService;
 use Modules\SeatingPlan\Services\TableViewer\TableViewerServiceInterface;
+use Modules\SeatingPlan\Services\WifiPortal\WifiPortalService;
+use Modules\SeatingPlan\Services\WifiPortal\WifiPortalServiceInterface;
 use Modules\SeatingPlan\Services\Zone\ZoneService;
 use Modules\SeatingPlan\Services\Zone\ZoneServiceInterface;
 
@@ -57,6 +59,11 @@ class DeferredSeatingPlanServiceProvider extends ServiceProvider implements Defe
         );
 
         $this->app->singleton(
+            abstract: WifiPortalServiceInterface::class,
+            concrete: fn ($app) => $app->make(WifiPortalService::class)
+        );
+
+        $this->app->singleton(
             abstract: TableHubServiceInterface::class,
             concrete: fn ($app) => $app->make(TableHubService::class)
         );
@@ -80,6 +87,7 @@ class DeferredSeatingPlanServiceProvider extends ServiceProvider implements Defe
             TableQrOrderServiceInterface::class,
             TableMergeServiceInterface::class,
             TableHubServiceInterface::class,
+            WifiPortalServiceInterface::class,
             SeatingPlanNotificationServiceInterface::class,
         ];
     }

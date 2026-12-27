@@ -2,6 +2,14 @@ import type { RouteRecordRaw } from 'vue-router'
 
 const publicRoutes: RouteRecordRaw[] = [
   {
+    path: '/table-order/wifi',
+    name: 'public.guest_wifi.index',
+    component: () => import('@/modules/seatingPlan/pages/public/tableHub/Wifi.vue'),
+    meta: {
+      target: 'public',
+    },
+  },
+  {
     // Printed QR codes point here, so this address must not change.
     path: '/table-order/:uuid',
     name: 'public.table_hub.index',

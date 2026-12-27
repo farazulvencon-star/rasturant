@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import GuestWifiSettings from '@/modules/seatingPlan/components/GuestWifiSettings.vue'
 import type {
   TableQrOrderingSettings,
   TableQrOrderingSettingsMeta,
@@ -33,6 +34,9 @@ const form = useForm<TableQrOrderingSettings>({
   table_qr_cart_expires_minutes: 120,
   table_hub_wifi_ssid: null,
   table_hub_wifi_password: null,
+  table_hub_wifi_portal_enabled: false,
+  table_hub_wifi_durations: '30,60,120',
+  table_hub_wifi_cooldown_hours: 12,
   table_hub_whatsapp_number: null,
   table_hub_review_url: null,
   table_hub_pay_after_ready: true,
@@ -195,6 +199,13 @@ function submit() {
               :label="t('setting::attributes.settings.table_hub_wifi_password')"
             />
           </VCol>
+
+          <GuestWifiSettings
+            v-model:cooldown="form.state.table_hub_wifi_cooldown_hours"
+            v-model:durations="form.state.table_hub_wifi_durations"
+            v-model:enabled="form.state.table_hub_wifi_portal_enabled"
+            :errors="form.errors.value"
+          />
 
           <VCol
             cols="12"

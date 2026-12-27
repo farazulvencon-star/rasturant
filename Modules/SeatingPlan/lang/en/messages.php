@@ -16,6 +16,9 @@ return [
     'table_qr_no_open_session_customer' => 'Ordering is temporarily unavailable. Please ask a staff member for help.',
     'table_qr_note_prefix' => 'QR customer note:',
     'table_qr_customer_errors' => [
+        'wifi_unavailable' => 'Guest Wi-Fi is not available right now. Please ask a staff member.',
+        'wifi_time_invalid' => 'Choose one of the offered times.',
+        'wifi_time_used' => 'Your Wi-Fi time has ended.',
         'no_active_bill' => 'There is no open bill for this table.',
         'payment_needs_staff' => 'Please ask a staff member to help with this bill.',
         'online_payment_unavailable' => 'Online payment is not available right now. Please pay at the counter.',
