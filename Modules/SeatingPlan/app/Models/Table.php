@@ -45,6 +45,7 @@ use Modules\User\Models\User;
  * @property-read  TableMerge|null $currentMerge
  * @property string|null $table_qr_token
  * @property Carbon|null $table_qr_token_regenerated_at
+ * @property int|null $wifi_slot
  * @property int $capacity
  * @property TableStatus $status
  * @property TableShape $shape
@@ -151,6 +152,28 @@ class Table extends Model implements ModelExportDefinitionInterface
             'table_qr_token' => static::generateQrToken(),
             'table_qr_token_regenerated_at' => now(),
         ])->save();
+    }
+
+    /**
+     * Get the address of the table's landing page.
+     */
+    public function qrLink(): string
+    {
+        return "/table-order/$this->uuid?token=$this->table_qr_token";
+    }
+
+    /**
+     * Get the short code printed on the card for guests who type the address.
+     */
+    public function shortCode(): string
+    {
+        $alphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+        $bytes = hash_hmac('sha256', 'table-short-code|'.$this->table_qr_token, (string) config('app.key'), true);
+
+        return implode('', array_map(
+            fn (string $byte) => $alphabet[ord($byte) % strlen($alphabet)],
+            str_split(substr($bytes, 0, 6))
+        ));
     }
 
     /**

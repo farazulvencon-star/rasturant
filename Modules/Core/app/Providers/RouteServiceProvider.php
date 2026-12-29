@@ -123,6 +123,9 @@ class RouteServiceProvider extends ServiceProvider
             ];
         });
 
+        // Guests share the restaurant's address; the limit still makes guessing a code hopeless.
+        RateLimiter::for('table_code', fn (Request $request) => Limit::perMinute(30)->by('table_code|'.$request->ip()));
+
         RateLimiter::for('wifi_router', fn (Request $request) => Limit::perMinute(60)->by('wifi_router|'.$request->ip()));
 
         RateLimiter::for('table_qr_quote', function (Request $request) {

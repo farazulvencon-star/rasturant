@@ -30,6 +30,7 @@ use Modules\Pos\Models\PosSession;
 use Modules\SeatingPlan\Enums\TableShape;
 use Modules\SeatingPlan\Enums\TableStatus;
 use Modules\SeatingPlan\Models\Table;
+use Modules\SeatingPlan\Services\WifiPortal\WifiPortalServiceInterface;
 use Modules\User\Models\User;
 use Tests\TestCase;
 
@@ -103,6 +104,64 @@ class TableHubPaymentTest extends TestCase
 
         // One table's code must not open another table.
         $this->getJson("/api/v1/table-hub/$first->uuid?token=$second->table_qr_token")->assertNotFound();
+    }
+
+    public function test_wifi_cards_join_the_network_and_lead_to_their_own_table(): void
+    {
+        [$first] = $this->fixture();
+        $second = $first->replicate(['uuid', 'table_qr_token', 'table_qr_token_regenerated_at', 'wifi_slot']);
+        $second->save();
+        $this->fakeSettings([
+            'table_hub_wifi_portal_enabled' => true,
+            'table_hub_qr_mode' => 'wifi',
+        ]);
+        $this->withoutMiddleware(Authorize::class);
+        $this->actingAs(User::factory()->create(['branch_id' => $first->branch_id]));
+
+        $body = $this->getJson('/api/v1/tables/qr-cards')->assertOk()->json('body');
+        $codes = array_column($body['tables'], 'wifi_code');
+        $this->assertSame('wifi', $body['mode']);
+        $this->assertNull($body['wifi']['password']);
+        $this->assertCount(2, array_unique($codes));
+        $this->assertFalse($body['tables'][0]['router_ready']);
+
+        $script = app(WifiPortalServiceInterface::class)->setup()['script'];
+        $this->assertStringNotContainsString('{{', $script);
+        $this->assertStringContainsString('ssid="Cafe;5G"', $script);
+        preg_match_all('/\{(\d+);"(t\d+-[0-9a-f]{16})";"([0-9a-f]{12})"\}/', $script, $slots, PREG_SET_ORDER);
+        $this->assertCount(50, $slots);
+
+        foreach ([$first, $second] as $table) {
+            $table->refresh();
+            [, $number, $spot, $password] = collect($slots)->firstWhere(1, (string) $table->wifi_slot);
+            $this->assertContains("WIFI:T:WPA;S:Cafe\\;5G;P:$password;;", $codes);
+            $this->getJson("/api/v1/wifi-portal?mac=AA:BB:CC:00:11:22&spot=$spot")
+                ->assertOk()
+                ->assertJsonPath('body.table_link', $table->qrLink());
+            $this->getJson($this->hubUrl($table))
+                ->assertJsonPath('body.wifi.scan_to_join', true)
+                ->assertJsonPath('body.wifi.login_url', "http://10.77.$number.1/login");
+            $this->getJson('/api/v1/table-hub/code/'.strtolower($table->shortCode()))
+                ->assertOk()
+                ->assertJsonPath('body.link', $table->qrLink());
+        }
+
+        // A name that only looks right must not reveal a table.
+        $this->getJson("/api/v1/wifi-portal?mac=AA:BB:CC:00:11:22&spot=t$first->wifi_slot-0000000000000000")
+            ->assertOk()
+            ->assertJsonPath('body.table_link', null);
+        $this->getJson('/api/v1/table-hub/code/000000')->assertNotFound();
+
+        // The router reports its prepared networks, and a deleted table's card opens nothing.
+        app(WifiPortalServiceInterface::class)->pendingForRouter(50);
+        $this->assertTrue($this->getJson('/api/v1/tables/qr-cards')->json('body.tables.0.router_ready'));
+        $slot = $second->wifi_slot;
+        $second->delete();
+        $third = $first->replicate(['uuid', 'table_qr_token', 'table_qr_token_regenerated_at', 'wifi_slot']);
+        $third->save();
+        $this->getJson('/api/v1/tables/qr-cards')->assertOk();
+        $this->assertNotNull($third->refresh()->wifi_slot);
+        $this->assertNotSame($slot, $third->wifi_slot);
     }
 
     public function test_invalid_token_reveals_nothing(): void

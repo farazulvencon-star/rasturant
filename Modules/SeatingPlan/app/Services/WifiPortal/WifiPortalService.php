@@ -25,9 +25,13 @@ class WifiPortalService implements WifiPortalServiceInterface
 
     private const KEEP_DAYS = 30;
 
+    public function __construct(private readonly TableWifiNetwork $network) {}
+
     /** {@inheritDoc} */
-    public function status(string $mac): array
+    public function status(string $mac, ?string $spot = null): array
     {
+        $slot = $this->network->slot($spot);
+        $table = $slot ? $this->network->table($slot) : null;
         $grant = $this->latest($mac);
         $state = 'choose';
 
@@ -47,9 +51,10 @@ class WifiPortalService implements WifiPortalServiceInterface
             'state' => $state,
             'expires_at' => $state === 'ready' ? $grant->expires_at->toIso8601String() : null,
             'available_at' => $state === 'used' ? $this->availableAt($grant)->toIso8601String() : null,
+            'table_link' => $table?->qrLink(),
             // The router accepts these credentials only from the same device address.
             'login' => $state === 'ready' ? [
-                'url' => config('seatingplan.wifi.login_url'),
+                'url' => $this->network->loginUrl($slot),
                 'username' => $grant->username,
                 'password' => $grant->password,
             ] : null,
@@ -57,7 +62,7 @@ class WifiPortalService implements WifiPortalServiceInterface
     }
 
     /** {@inheritDoc} */
-    public function grant(string $mac, int $minutes): array
+    public function grant(string $mac, int $minutes, ?string $spot = null): array
     {
         if (! setting('table_hub_wifi_portal_enabled', false) || ! $this->routerOnline()) {
             throw $this->exception('wifi_unavailable', Response::HTTP_SERVICE_UNAVAILABLE);
@@ -67,15 +72,15 @@ class WifiPortalService implements WifiPortalServiceInterface
             throw $this->exception('wifi_time_invalid', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        return Cache::store(config('cache.shared'))->lock("wifi_grant:$mac", 10)->block(5, function () use ($mac, $minutes) {
+        return Cache::store(config('cache.shared'))->lock("wifi_grant:$mac", 10)->block(5, function () use ($mac, $minutes, $spot) {
             $grant = $this->latest($mac);
 
             if ($grant && ! $grant->delivered_at) {
-                return $this->status($mac);
+                return $this->status($mac, $spot);
             }
 
             if ($grant && $grant->expires_at->isFuture()) {
-                return $this->status($mac);
+                return $this->status($mac, $spot);
             }
 
             if ($grant && $this->availableAt($grant)->isFuture()) {
@@ -96,13 +101,14 @@ class WifiPortalService implements WifiPortalServiceInterface
                 'minutes' => $minutes,
             ]);
 
-            return $this->status($mac);
+            return $this->status($mac, $spot);
         });
     }
 
     /** {@inheritDoc} */
-    public function pendingForRouter(): string
+    public function pendingForRouter(int $slots = 0): string
     {
+        $this->network->rememberRouterSlots($slots);
         Cache::store(config('cache.shared'))->put(self::ROUTER_SEEN_KEY, now()->timestamp, now()->addDay());
 
         $add = $this->pending()
@@ -162,12 +168,27 @@ class WifiPortalService implements WifiPortalServiceInterface
     /** {@inheritDoc} */
     public function setup(): array
     {
+        $usesTableCodes = $this->network->isEnabled();
+        $template = fn (string $name) => file_get_contents(module_path('SeatingPlan', "resources/router/$name.rsc"));
+
+        if ($usesTableCodes) {
+            $this->network->assignSlots();
+        }
+
+        $script = strtr($template($usesTableCodes ? 'mikrotik-table-wifi' : 'mikrotik-guest-wifi'), [
+            '{{SYNC}}' => $template('mikrotik-sync'),
+        ]);
+
         return [
-            'script' => strtr(file_get_contents(module_path('SeatingPlan', 'resources/router/mikrotik-guest-wifi.rsc')), [
+            'script' => strtr($script, [
                 '{{SITE_HOST}}' => parse_url(url('/'), PHP_URL_HOST),
                 '{{SITE_URL}}' => rtrim(url('/'), '/'),
                 '{{ROUTER_KEY}}' => $this->routerKey(),
+                '{{SSID}}' => $this->network->routerSsid(),
+                '{{SLOTS}}' => $usesTableCodes ? $this->network->routerSlotList() : '',
+                '{{SLOT_COUNT}}' => $usesTableCodes ? $this->network->slotCount() : 0,
             ]),
+            'filename' => $usesTableCodes ? 'mikrotik-table-wifi.rsc' : 'mikrotik-guest-wifi.rsc',
             'router_online' => $this->routerOnline(),
             'active_devices' => WifiGrant::query()
                 ->whereNull('removed_at')
@@ -179,8 +200,8 @@ class WifiPortalService implements WifiPortalServiceInterface
     /** {@inheritDoc} */
     public function routerLoginPage(): string
     {
-        // The router replaces $(mac-esc) before it serves this page to the phone.
-        $target = url('/table-order/wifi').'?mac=$(mac-esc)';
+        // The router replaces these names before it serves the page; the server name tells the table.
+        $target = url('/table-order/wifi').'?mac=$(mac-esc)&amp;spot=$(server-name)';
 
         return '<!doctype html><html><head><meta charset="utf-8">'
             .'<meta name="viewport" content="width=device-width, initial-scale=1">'

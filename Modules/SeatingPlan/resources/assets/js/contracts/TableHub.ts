@@ -26,7 +26,13 @@ export interface TableHub {
   table: { uuid: string; name: string }
   branch: { name: string }
   ordering_enabled: boolean
-  wifi: { ssid: string; password: string | null; timed: boolean; login_url: string | null } | null
+  wifi: {
+    ssid: string
+    password: string | null
+    timed: boolean
+    scan_to_join: boolean
+    login_url: string | null
+  } | null
   whatsapp_url: string | null
   review_url: string | null
   bill: TableHubBill | null
@@ -36,7 +42,17 @@ export interface TableHub {
 }
 
 export interface TableQrCards {
-  tables: { id: number; name: string; branch: string | null; link: string }[]
+  mode: 'link' | 'wifi'
+  wifi: { ssid: string; password: string | null } | null
+  tables: {
+    id: number
+    name: string
+    branch: string | null
+    link: string
+    short_link: string
+    wifi_code: string | null
+    router_ready: boolean
+  }[]
 }
 
 export interface WifiPortalStatus {
@@ -47,5 +63,13 @@ export interface WifiPortalStatus {
   state: 'choose' | 'pending' | 'ready' | 'used'
   expires_at: string | null
   available_at: string | null
+  table_link: string | null
   login: { url: string; username: string; password: string } | null
+}
+
+export interface WifiPortalSetup {
+  script: string
+  filename: string
+  router_online: boolean
+  active_devices: number
 }

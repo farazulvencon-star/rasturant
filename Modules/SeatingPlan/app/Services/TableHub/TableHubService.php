@@ -17,12 +17,16 @@ use Modules\Payment\Services\Eps\EpsException;
 use Modules\Payment\Services\OnlinePayment\OnlinePaymentServiceInterface;
 use Modules\SeatingPlan\Exceptions\TableQrOrderException;
 use Modules\SeatingPlan\Models\Table;
+use Modules\SeatingPlan\Services\WifiPortal\TableWifiNetwork;
 use Modules\Support\Money;
 use Symfony\Component\HttpFoundation\Response;
 
 class TableHubService implements TableHubServiceInterface
 {
-    public function __construct(private readonly OnlinePaymentServiceInterface $onlinePaymentService) {}
+    public function __construct(
+        private readonly OnlinePaymentServiceInterface $onlinePaymentService,
+        private readonly TableWifiNetwork $tableWifi,
+    ) {}
 
     /** {@inheritDoc} */
     public function hub(string $uuid, ?string $token, ?string $merchantTransactionId = null): array
@@ -38,7 +42,7 @@ class TableHubService implements TableHubServiceInterface
             'table' => ['uuid' => $table->uuid, 'name' => $table->name],
             'branch' => ['name' => $branch->name],
             'ordering_enabled' => (bool) setting('table_qr_ordering_enabled', false),
-            'wifi' => $this->wifi(),
+            'wifi' => $this->wifi($table),
             'whatsapp_url' => $this->whatsappUrl($table),
             'review_url' => setting('table_hub_review_url') ?: null,
             'bill' => $order ? $this->bill($order) : null,
@@ -51,12 +55,20 @@ class TableHubService implements TableHubServiceInterface
     /** {@inheritDoc} */
     public function cards(): array
     {
-        return Table::query()
+        $usesWifiCodes = $this->tableWifi->isEnabled();
+        $isTimed = (bool) setting('table_hub_wifi_portal_enabled', false);
+        $routerSlots = $this->tableWifi->routerSlots();
+
+        if ($usesWifiCodes) {
+            $this->tableWifi->assignSlots();
+        }
+
+        $tables = Table::query()
             ->with('branch:id,name')
             ->orderBy('branch_id')
             ->orderBy('id')
             ->get()
-            ->map(function (Table $table) {
+            ->map(function (Table $table) use ($usesWifiCodes, $routerSlots) {
                 // New tables receive a code when created; this covers rows written outside the application.
                 if (blank($table->table_qr_token)) {
                     $table->regenerateQrToken();
@@ -66,10 +78,39 @@ class TableHubService implements TableHubServiceInterface
                     'id' => $table->id,
                     'name' => $table->name,
                     'branch' => $table->branch?->name,
-                    'link' => "/table-order/$table->uuid?token=$table->table_qr_token",
+                    'link' => $table->qrLink(),
+                    'short_link' => '/t/'.$table->shortCode(),
+                    'wifi_code' => $usesWifiCodes && $table->wifi_slot ? $this->tableWifi->qrPayload($table->wifi_slot) : null,
+                    'router_ready' => ! $usesWifiCodes || ($table->wifi_slot && $table->wifi_slot <= $routerSlots),
                 ];
             })
             ->all();
+
+        return [
+            'mode' => $usesWifiCodes ? 'wifi' : 'link',
+            'wifi' => filled(setting('table_hub_wifi_ssid')) ? [
+                'ssid' => setting('table_hub_wifi_ssid'),
+                'password' => $isTimed ? null : (setting('table_hub_wifi_password') ?: null),
+            ] : null,
+            'tables' => $tables,
+        ];
+    }
+
+    /** {@inheritDoc} */
+    public function linkForCode(string $code): string
+    {
+        $code = strtoupper(trim($code));
+        $table = Table::query()
+            ->withOutGlobalBranchPermission()
+            ->whereNotNull('table_qr_token')
+            ->get(['id', 'uuid', 'table_qr_token'])
+            ->first(fn (Table $table) => hash_equals($table->shortCode(), $code));
+
+        if (! $table) {
+            throw $this->exception('table_code_invalid', Response::HTTP_NOT_FOUND);
+        }
+
+        return $table->qrLink();
     }
 
     /** {@inheritDoc} */
@@ -281,9 +322,9 @@ class TableHubService implements TableHubServiceInterface
     /**
      * Get the guest network. A timed network is open and asks for the time on its own page.
      *
-     * @return array{ssid: string, password: string|null, timed: bool, login_url: string|null}|null
+     * @return array{ssid: string, password: string|null, timed: bool, scan_to_join: bool, login_url: string|null}|null
      */
-    private function wifi(): ?array
+    private function wifi(Table $table): ?array
     {
         $ssid = (string) setting('table_hub_wifi_ssid');
 
@@ -292,12 +333,14 @@ class TableHubService implements TableHubServiceInterface
         }
 
         $isTimed = (bool) setting('table_hub_wifi_portal_enabled', false);
+        $usesWifiCodes = $this->tableWifi->isEnabled();
 
         return [
             'ssid' => $ssid,
             'password' => $isTimed ? null : (setting('table_hub_wifi_password') ?: null),
             'timed' => $isTimed,
-            'login_url' => $isTimed ? config('seatingplan.wifi.login_url') : null,
+            'scan_to_join' => $usesWifiCodes,
+            'login_url' => $isTimed ? $this->tableWifi->loginUrl($usesWifiCodes ? $table->wifi_slot : null) : null,
         ];
     }
 

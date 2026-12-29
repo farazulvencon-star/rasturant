@@ -9,9 +9,10 @@ interface WifiPortalServiceInterface
     /**
      * Get the times a guest may choose and what this device may do now.
      *
+     * @param  string|null  $spot  The router's name for the scanned card's network.
      * @return array<string, mixed>
      */
-    public function status(string $mac): array;
+    public function status(string $mac, ?string $spot = null): array;
 
     /**
      * Give the device one of the offered times.
@@ -20,12 +21,14 @@ interface WifiPortalServiceInterface
      *
      * @throws TableQrOrderException
      */
-    public function grant(string $mac, int $minutes): array;
+    public function grant(string $mac, int $minutes, ?string $spot = null): array;
 
     /**
      * Get the changes the router has not confirmed, one comma-separated line each.
+     *
+     * @param  int  $slots  How many table networks the router has prepared.
      */
-    public function pendingForRouter(): string;
+    public function pendingForRouter(int $slots = 0): string;
 
     /**
      * Record the changes the router confirmed.
@@ -43,7 +46,7 @@ interface WifiPortalServiceInterface
     /**
      * Get the MikroTik setup script and the router's connection state for staff.
      *
-     * @return array{script: string, router_online: bool, active_devices: int}
+     * @return array{script: string, filename: string, router_online: bool, active_devices: int}
      */
     public function setup(): array;
 

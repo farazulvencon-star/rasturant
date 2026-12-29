@@ -110,6 +110,7 @@ return [
         'table_hub_wifi_ssid' => 'Wi-Fi name',
         'table_hub_wifi_password' => 'Wi-Fi password',
         'table_hub_wifi_portal_enabled' => 'Timed guest Wi-Fi (needs a MikroTik router)',
+        'table_hub_qr_mode' => 'What the QR code on the card does',
         'table_hub_wifi_durations' => 'Times guests can choose, in minutes',
         'table_hub_wifi_cooldown_hours' => 'Hours before the same phone can connect again',
         'table_hub_whatsapp_number' => 'WhatsApp number',

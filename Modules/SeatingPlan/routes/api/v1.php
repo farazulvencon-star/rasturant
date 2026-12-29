@@ -75,6 +75,10 @@ Route::controller(WifiPortalController::class)
         Route::get('setup', 'setup')->middleware('can:admin.settings.edit');
     });
 
+Route::get('table-hub/code/{code}', [TableHubController::class, 'code'])
+    ->withoutMiddleware(['auth', 'throttle:api'])
+    ->middleware('throttle:table_code');
+
 Route::controller(TableHubController::class)
     ->prefix('table-hub/{uuid}')->whereUuid('uuid')->withoutMiddleware(['auth', 'throttle:api'])->group(function () {
         Route::get('/', 'show')->middleware('throttle:table_qr_context');

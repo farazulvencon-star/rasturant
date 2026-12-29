@@ -12,5 +12,5 @@ Route::get('offline', [WebApplicationController::class, 'index'])
 
 // Do not let SPA navigation swallow API, installer, download or missing asset responses.
 Route::get('/{path?}', [WebApplicationController::class, 'index'])
-    ->where('path', '(?:admin|auth|employee|driver|online-menu|table-order)(?:/.*)?')
+    ->where('path', '(?:admin|auth|employee|driver|online-menu|table-order|t)(?:/.*)?')
     ->name('web.application');

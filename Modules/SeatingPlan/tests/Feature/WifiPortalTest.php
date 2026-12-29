@@ -143,7 +143,7 @@ class WifiPortalTest extends TestCase
         $this->assertStringContainsString($this->key(), $script);
         $this->get('/api/v1/wifi-portal/router/login.html')
             ->assertOk()
-            ->assertSee('/table-order/wifi?mac=$(mac-esc)', false);
+            ->assertSee('/table-order/wifi?mac=$(mac-esc)&amp;spot=$(server-name)', false);
     }
 
     private function key(): string

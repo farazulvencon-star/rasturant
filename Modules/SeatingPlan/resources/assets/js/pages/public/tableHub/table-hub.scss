@@ -63,6 +63,13 @@
       color: var(--hub-muted);
       font-weight: 600;
     }
+
+    &__other {
+      display: inline-block;
+      color: var(--hub-text);
+      padding-block: 10px;
+      text-decoration: underline;
+    }
   }
 
   .hub-actions {
@@ -120,6 +127,12 @@
     }
   }
 
+  .hub-code {
+    display: grid;
+    padding: 16px;
+    gap: 16px;
+  }
+
   .hub-panel {
     padding: 16px;
     border-block-start: 1px solid var(--hub-border);
@@ -170,6 +183,12 @@
       gap: 10px;
       inline-size: 100%;
     }
+  }
+
+  .hub-needs-wifi {
+    color: var(--hub-error);
+    font-weight: 600;
+    margin-block-end: 12px;
   }
 
   .hub-bill {

@@ -3,8 +3,10 @@ import type { AxiosError } from 'axios'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/modules/core/stores/appStore.ts'
 import { getTableHub, payTableBill } from '@/modules/seatingPlan/api/table_hub.api.ts'
-import type { TableHub } from '@/modules/seatingPlan/contracts/TableHub.ts'
+import type { TableHub, WifiPortalStatus } from '@/modules/seatingPlan/contracts/TableHub.ts'
+import GuestWifiTime from '@/modules/seatingPlan/pages/public/tableHub/Partials/GuestWifiTime.vue'
 import TableHubBill from '@/modules/seatingPlan/pages/public/tableHub/Partials/TableHubBill.vue'
+import { rememberTableLink, withPhone } from '@/modules/seatingPlan/pages/public/tableHub/phone.ts'
 import TableOrderUnavailableState from '@/modules/seatingPlan/pages/public/tableOrder/Partials/TableOrderUnavailableState.vue'
 
 const REFRESH_MS = 20_000
@@ -19,6 +21,16 @@ const token = computed(() => (typeof route.query.token === 'string' ? route.quer
 const paymentId = computed(() =>
   typeof route.query.payment === 'string' ? route.query.payment : null,
 )
+
+// Present when the phone joined the restaurant's Wi-Fi and the router opened this page.
+const mac = computed(() => (typeof route.query.mac === 'string' ? route.query.mac : null))
+const spot = computed(() => (typeof route.query.spot === 'string' ? route.query.spot : null))
+const connected = computed(() => route.query.connected === '1')
+const tableLink = computed(
+  () => `/table-order/${uuid.value}?token=${encodeURIComponent(token.value || '')}`,
+)
+const wifiStatus = ref<WifiPortalStatus | null>(null)
+const needsWifi = ref(false)
 
 const hub = ref<TableHub | null>(null)
 const loading = ref(true)
@@ -50,6 +62,14 @@ const notice = computed(() => {
 onMounted(async () => {
   document.addEventListener('visibilitychange', handleVisibility)
   await load()
+
+  rememberTableLink(tableLink.value)
+
+  // Without internet, starting Wi-Fi is the first thing this guest needs.
+  if (mac.value && !connected.value && hub.value?.wifi?.timed) {
+    openPanel.value = 'wifi'
+    return
+  }
 
   // A guest with an open bill most likely scanned to pay it.
   if (hub.value?.bill && hub.value.payment?.status !== 'pending') {
@@ -118,6 +138,24 @@ function toggle(panel: 'wifi' | 'bill') {
   }
 }
 
+/** On the restaurant's Wi-Fi only this page opens until the guest starts their time. */
+function hasInternet() {
+  const started = connected.value && wifiStatus.value?.state !== 'used'
+  if (!mac.value || started || !hub.value?.wifi?.timed) return true
+
+  needsWifi.value = true
+  openPanel.value = 'wifi'
+  void nextTick(() =>
+    document.getElementById('hub-wifi')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+  )
+
+  return false
+}
+
+function openOutside(event: MouseEvent) {
+  if (!hasInternet()) event.preventDefault()
+}
+
 async function copyPassword() {
   try {
     await navigator.clipboard.writeText(hub.value?.wifi?.password || '')
@@ -128,7 +166,7 @@ async function copyPassword() {
 }
 
 async function pay(phone: string) {
-  if (paying.value) {
+  if (paying.value || !hasInternet()) {
     return
   }
 
@@ -188,6 +226,13 @@ async function pay(phone: string) {
         />
         <h1>{{ hub.branch.name }}</h1>
         <p class="hub-header__table">{{ hub.table.name }}</p>
+        <RouterLink
+          v-if="mac"
+          class="hub-header__other"
+          :to="withPhone('/t', mac, spot, connected)"
+        >
+          {{ t('seatingplan::table_hub.other_table') }}
+        </RouterLink>
       </header>
 
       <section
@@ -232,9 +277,11 @@ async function pay(phone: string) {
               <strong>{{ t('seatingplan::table_hub.wifi') }}</strong>
               <span>{{
                 t(
-                  hub.wifi.timed
-                    ? 'seatingplan::table_hub.wifi_timed_hint'
-                    : 'seatingplan::table_hub.wifi_hint',
+                  connected
+                    ? 'seatingplan::table_hub.wifi_connected_title'
+                    : hub.wifi.timed
+                      ? 'seatingplan::table_hub.wifi_timed_hint'
+                      : 'seatingplan::table_hub.wifi_hint',
                 )
               }}</span>
             </span>
@@ -246,8 +293,29 @@ async function pay(phone: string) {
             id="hub-wifi"
             class="hub-panel hub-wifi"
           >
-            <template v-if="hub.wifi.timed">
-              <ol>
+            <template v-if="hub.wifi.timed && mac">
+              <p
+                v-if="needsWifi"
+                class="hub-needs-wifi"
+                role="alert"
+              >
+                {{
+                  t(
+                    `seatingplan::table_hub.${wifiStatus?.state === 'used' ? 'needs_data' : 'needs_wifi'}`,
+                  )
+                }}
+              </p>
+              <GuestWifiTime
+                @status="wifiStatus = $event"
+                :connected="connected"
+                :mac="mac"
+                :return-to="withPhone(tableLink, mac, spot, true)"
+                :spot="spot"
+              />
+            </template>
+            <template v-else-if="hub.wifi.timed">
+              <p v-if="hub.wifi.scan_to_join">{{ t('seatingplan::table_hub.wifi_scan_step') }}</p>
+              <ol v-else>
                 <li>
                   {{ t('seatingplan::table_hub.wifi_timed_step_1', { ssid: hub.wifi.ssid }) }}
                 </li>
@@ -353,6 +421,7 @@ async function pay(phone: string) {
           :href="hub.whatsapp_url"
           rel="noopener"
           target="_blank"
+          @click="openOutside"
         >
           <span class="hub-action__icon"><VIcon icon="tabler-brand-whatsapp" /></span>
           <span class="hub-action__text">
@@ -368,6 +437,7 @@ async function pay(phone: string) {
           :href="hub.review_url"
           rel="noopener"
           target="_blank"
+          @click="openOutside"
         >
           <span class="hub-action__icon"><VIcon icon="tabler-star" /></span>
           <span class="hub-action__text">

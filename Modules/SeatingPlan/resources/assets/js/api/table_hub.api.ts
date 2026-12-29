@@ -20,3 +20,7 @@ export function payTableBill(uuid: string, token: string | null, data: { phone: 
 export function getTableQrCards() {
   return http.get<{ body: TableQrCards }>('/v1/tables/qr-cards')
 }
+
+export function findTableByCode(code: string) {
+  return http.get<{ body: { link: string } }>(`/v1/table-hub/code/${encodeURIComponent(code)}`)
+}

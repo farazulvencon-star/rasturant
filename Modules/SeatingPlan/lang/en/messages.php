@@ -19,6 +19,7 @@ return [
         'wifi_unavailable' => 'Guest Wi-Fi is not available right now. Please ask a staff member.',
         'wifi_time_invalid' => 'Choose one of the offered times.',
         'wifi_time_used' => 'Your Wi-Fi time has ended.',
+        'table_code_invalid' => 'This code does not match a table. Check the code on your card.',
         'no_active_bill' => 'There is no open bill for this table.',
         'payment_needs_staff' => 'Please ask a staff member to help with this bill.',
         'online_payment_unavailable' => 'Online payment is not available right now. Please pay at the counter.',

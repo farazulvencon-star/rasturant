@@ -114,6 +114,7 @@ return [
         'table_hub_wifi_ssid' => 'اسم شبكة الواي فاي',
         'table_hub_wifi_password' => 'كلمة مرور الواي فاي',
         'table_hub_wifi_portal_enabled' => 'واي فاي محدد الوقت للضيوف (يتطلب جهاز MikroTik)',
+        'table_hub_qr_mode' => 'وظيفة رمز QR على البطاقة',
         'table_hub_wifi_durations' => 'الأوقات المتاحة للضيوف بالدقائق',
         'table_hub_wifi_cooldown_hours' => 'عدد الساعات قبل أن يتمكن الهاتف نفسه من الاتصال مجددًا',
         'table_hub_whatsapp_number' => 'رقم واتساب',

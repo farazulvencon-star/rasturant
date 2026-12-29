@@ -90,7 +90,7 @@ export default defineConfig(({ command }) => {
           modifyURLPrefix: { '': '/build/' },
           navigateFallback: '/offline',
           navigateFallbackAllowlist: [
-            /^\/(?:$|admin(?:\/|$)|auth(?:\/|$)|employee(?:\/|$)|driver(?:\/|$)|online-menu(?:\/|$)|table-order(?:\/|$))/,
+            /^\/(?:$|admin(?:\/|$)|auth(?:\/|$)|employee(?:\/|$)|driver(?:\/|$)|online-menu(?:\/|$)|table-order(?:\/|$)|t(?:\/|$))/,
           ],
           manifestTransforms: [createPwaPrecacheManifest],
           runtimeCaching: [

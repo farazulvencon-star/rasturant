@@ -17,6 +17,11 @@ const route = useRoute()
 const newTable = computed(
   () => cards.value?.tables.find((table) => String(table.id) === route.query.table) || null,
 )
+const usesWifi = computed(() => cards.value?.mode === 'wifi')
+const visibleTables = computed(() =>
+  newTable.value ? [newTable.value] : cards.value?.tables || [],
+)
+const routerReady = computed(() => visibleTables.value.every((table) => table.router_ready))
 const cardsElement = ref<HTMLElement | null>(null)
 
 onMounted(async () => {
@@ -31,6 +36,10 @@ onMounted(async () => {
 
 function absoluteLink(link: string) {
   return new URL(link, window.location.origin).toString()
+}
+
+function shortAddress(link: string) {
+  return window.location.host + link
 }
 
 /** Print only the cards, without the admin layout around them. */
@@ -108,6 +117,15 @@ async function print(tableId?: number) {
         </RouterLink>
       </VAlert>
 
+      <VAlert
+        v-if="cards && !routerReady"
+        class="mb-4"
+        color="warning"
+        variant="outlined"
+      >
+        {{ t('seatingplan::tables.qr_cards.router_not_ready') }}
+      </VAlert>
+
       <p v-if="cards && !cards.tables.length">{{ t('seatingplan::tables.qr_cards.empty') }}</p>
 
       <div
@@ -116,7 +134,7 @@ async function print(tableId?: number) {
         class="qr-cards"
       >
         <article
-          v-for="table in newTable ? [newTable] : cards.tables"
+          v-for="table in visibleTables"
           :key="table.id"
           class="qr-card"
           :data-table-id="table.id"
@@ -131,18 +149,29 @@ async function print(tableId?: number) {
           <p class="qr-card__branch">{{ table.branch }}</p>
 
           <h3 class="qr-card__scan">
-            {{ t('seatingplan::tables.qr_cards.scan_local') }}
-            <span>{{ t('seatingplan::tables.qr_cards.scan') }}</span>
+            {{ t(`seatingplan::tables.qr_cards.${usesWifi ? 'wifi_title_local' : 'scan_local'}`) }}
+            <span>{{ t(`seatingplan::tables.qr_cards.${usesWifi ? 'wifi_title' : 'scan'}`) }}</span>
           </h3>
           <QRCodeVue3
             :corners-square-options="{ type: 'square', color: '#000000' }"
             :dots-options="{ type: 'square', color: '#000000' }"
             :height="600"
             :qr-options="{ typeNumber: 0, mode: 'Byte', errorCorrectionLevel: 'M' }"
-            :value="absoluteLink(table.link)"
+            :value="table.wifi_code || absoluteLink(table.link)"
             :width="600"
           />
-          <ul class="qr-card__options">
+          <ol
+            v-if="table.wifi_code"
+            class="qr-card__steps"
+          >
+            <li>{{ t('seatingplan::tables.qr_cards.step_scan_local') }}</li>
+            <li>{{ t('seatingplan::tables.qr_cards.step_join_local') }}</li>
+            <li>{{ t('seatingplan::tables.qr_cards.step_page_local') }}</li>
+          </ol>
+          <ul
+            v-else
+            class="qr-card__options"
+          >
             <li
               v-for="option in ['wifi', 'bill', 'whatsapp', 'review']"
               :key="option"
@@ -150,6 +179,25 @@ async function print(tableId?: number) {
               {{ t(`seatingplan::tables.qr_cards.${option}`) }}
             </li>
           </ul>
+          <p
+            v-if="table.wifi_code"
+            class="qr-card__note"
+          >
+            {{ t('seatingplan::tables.qr_cards.page_missing_local') }}
+            <strong>{{ shortAddress(table.short_link) }}</strong>
+          </p>
+          <p
+            v-else-if="cards.wifi"
+            class="qr-card__note"
+          >
+            {{ t('seatingplan::tables.qr_cards.no_internet_local') }}
+            <strong>{{ cards.wifi.ssid }}</strong>
+            <span v-if="cards.wifi.password">
+              {{ t('seatingplan::tables.qr_cards.password_local') }}
+              <strong>{{ cards.wifi.password }}</strong>
+            </span>
+            <span v-else>{{ t('seatingplan::tables.qr_cards.no_password_local') }}</span>
+          </p>
 
           <VBtn
             class="qr-card__print mt-3"

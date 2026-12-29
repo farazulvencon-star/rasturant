@@ -18,9 +18,16 @@ interface TableHubServiceInterface
     /**
      * Get the printable QR card of every active table the signed-in user can access.
      *
-     * @return list<array{id: int, name: string, branch: string|null, link: string}>
+     * @return array{mode: string, wifi: array{ssid: string, password: string|null}|null, tables: list<array<string, mixed>>}
      */
     public function cards(): array;
+
+    /**
+     * Get the landing page address for the short code printed on a card.
+     *
+     * @throws TableQrOrderException
+     */
+    public function linkForCode(string $code): string;
 
     /**
      * Start an online payment for the table's active bill.

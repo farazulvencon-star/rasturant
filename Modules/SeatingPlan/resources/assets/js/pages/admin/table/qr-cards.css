@@ -68,6 +68,31 @@
   list-style: none;
 }
 
+.qr-card__steps {
+  padding-inline-start: 22px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: start;
+}
+
+.qr-card .qr-card__note {
+  padding-top: 8px;
+  border-top: 1px solid #9ca3af;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.qr-card__note strong,
+.qr-card__note span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.qr-card__note span strong {
+  display: inline;
+}
+
 @media print {
   body {
     margin: 0;

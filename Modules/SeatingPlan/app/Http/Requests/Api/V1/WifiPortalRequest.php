@@ -14,6 +14,7 @@ class WifiPortalRequest extends Request
         return [
             'mac' => ['required', 'string', 'regex:/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/'],
             'minutes' => [$this->isMethod('post') ? 'required' : 'exclude', 'integer'],
+            'spot' => ['nullable', 'string', 'max:64'],
         ];
     }
 

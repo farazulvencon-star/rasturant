@@ -20,7 +20,7 @@ class WifiPortalController extends Controller
      */
     public function show(WifiPortalRequest $request): JsonResponse
     {
-        return ApiResponse::success($this->service->status($request->validated('mac')));
+        return ApiResponse::success($this->service->status($request->validated('mac'), $request->validated('spot')));
     }
 
     /**
@@ -30,7 +30,11 @@ class WifiPortalController extends Controller
     {
         try {
             return ApiResponse::success(
-                $this->service->grant($request->validated('mac'), (int) $request->validated('minutes'))
+                $this->service->grant(
+                    $request->validated('mac'),
+                    (int) $request->validated('minutes'),
+                    $request->validated('spot')
+                )
             );
         } catch (TableQrOrderException $exception) {
             return ApiResponse::errors(
@@ -48,7 +52,7 @@ class WifiPortalController extends Controller
     {
         abort_unless($this->service->isRouter($request->header('X-Router-Key')), 403);
 
-        return response($this->service->pendingForRouter(), 200, [
+        return response($this->service->pendingForRouter($request->integer('slots')), 200, [
             'Content-Type' => 'text/plain',
             'Cache-Control' => 'no-store',
         ]);

@@ -31,7 +31,15 @@ class TableHubController extends Controller
      */
     public function cards(): JsonResponse
     {
-        return ApiResponse::success(['tables' => $this->service->cards()]);
+        return ApiResponse::success($this->service->cards());
+    }
+
+    /**
+     * Find a table by the short code printed on its card.
+     */
+    public function code(string $code): JsonResponse
+    {
+        return $this->respond(fn () => ['link' => $this->service->linkForCode($code)]);
     }
 
     /**

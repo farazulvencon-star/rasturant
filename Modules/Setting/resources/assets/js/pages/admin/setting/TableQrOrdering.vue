@@ -35,6 +35,7 @@ const form = useForm<TableQrOrderingSettings>({
   table_hub_wifi_ssid: null,
   table_hub_wifi_password: null,
   table_hub_wifi_portal_enabled: false,
+  table_hub_qr_mode: 'link',
   table_hub_wifi_durations: '30,60,120',
   table_hub_wifi_cooldown_hours: 12,
   table_hub_whatsapp_number: null,
@@ -204,6 +205,7 @@ function submit() {
             v-model:cooldown="form.state.table_hub_wifi_cooldown_hours"
             v-model:durations="form.state.table_hub_wifi_durations"
             v-model:enabled="form.state.table_hub_wifi_portal_enabled"
+            v-model:mode="form.state.table_hub_qr_mode"
             :errors="form.errors.value"
           />
 
