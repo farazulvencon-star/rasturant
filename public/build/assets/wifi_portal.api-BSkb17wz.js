@@ -1,0 +1,1 @@
+import{h as r}from"./app-q5Zpo-3o.js";function f(t,i){return r.get("/v1/wifi-portal",{params:{mac:t,spot:i}})}function o(t,i,a){return r.post("/v1/wifi-portal",{mac:t,minutes:i,spot:a})}function p(){return r.get("/v1/wifi-portal/setup")}export{p as a,f as g,o as s};

@@ -1,0 +1,1 @@
+import{h as t}from"./app-q5Zpo-3o.js";function o(e,a,r){return t.get(`/v1/table-hub/${e}`,{params:{token:a,payment:r}})}function b(e,a,r){return t.post(`/v1/table-hub/${e}/pay`,r,{params:{token:a}})}function u(){return t.get("/v1/tables/qr-cards")}function s(e){return t.get(`/v1/table-hub/code/${encodeURIComponent(e)}`)}export{o as a,s as f,u as g,b as p};

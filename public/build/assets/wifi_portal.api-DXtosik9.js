@@ -1,1 +1,0 @@
-import{h as i}from"./app-JVNruBnX.js";function e(t){return i.get("/v1/wifi-portal",{params:{mac:t}})}function f(t,r){return i.post("/v1/wifi-portal",{mac:t,minutes:r})}function o(){return i.get("/v1/wifi-portal/setup")}export{o as a,e as g,f as s};
